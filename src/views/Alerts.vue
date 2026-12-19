@@ -193,7 +193,8 @@ export default {
     selectedId: null,
     selectedItem: {},
     sidesheet: false,
-    timer: null
+    timer: null,
+    pollGen: 0
   }),
   computed: {
     audioURL() {
@@ -387,14 +388,17 @@ export default {
       this.$router.push({ path: `/alert/${item.id}` })
     },
     refreshAlerts() {
+      const gen = this.pollGen
       this.getEnvironments()
       this.getAlerts()
         .then(() => {
+          if (gen !== this.pollGen) return
           this.isNewOpenAlerts && this.playSound()
           this.timer = setTimeout(() => this.refreshAlerts(), this.refreshInterval)
         })
     },
     cancelTimer() {
+      this.pollGen++
       if (this.timer) {
         clearTimeout(this.timer)
         this.timer = null

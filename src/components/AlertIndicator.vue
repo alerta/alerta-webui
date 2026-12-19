@@ -62,7 +62,8 @@ export default {
     counts: null,
     openCounts: null,
     maxSeverity: null,
-    timer: null
+    timer: null,
+    pollGen: 0
   }),
   computed: {
     isDark() {
@@ -135,9 +136,13 @@ export default {
         })
     },
     refreshCounts() {
+      const gen = this.pollGen
       this.getMostSevere()
       this.getCounts()
-        .then(() => this.timer = setTimeout(() => this.refreshCounts(), this.refreshInterval))
+        .then(() => {
+          if (gen !== this.pollGen) return
+          this.timer = setTimeout(() => this.refreshCounts(), this.refreshInterval)
+        })
     },
     refreshList() {
       this.$store.dispatch('set', ['refresh', true])
@@ -146,6 +151,7 @@ export default {
       }, 300)
     },
     cancelTimer() {
+      this.pollGen++
       if (this.timer) {
         clearTimeout(this.timer)
         this.timer = null
