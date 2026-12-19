@@ -415,14 +415,19 @@ export default {
         useKeysAsHeaders: true,
       })
       const toCell = v => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v)
-      let attrs = {}
-      data.map(d => Object.keys(d.attributes).forEach((attr) => attrs['attributes.'+attr] = toCell(d.attributes[attr])))
+      const attributeKeys = new Set()
+      data.forEach(d => Object.keys(d.attributes).forEach(attr => attributeKeys.add(attr)))
+      const toAttrs = attributes => {
+        const attrs = {}
+        attributeKeys.forEach(attr => attrs['attributes.'+attr] = toCell(attributes[attr]))
+        return attrs
+      }
 
       const csv = generateCsv(csvConfig)(data.map(({ correlate, service, tags, attributes, rawData, history, ...item }) => ({
         correlate: correlate.join(','),
         service: service.join(','),
         tags: tags.join(','),
-        ...attrs,
+        ...toAttrs(attributes),
         ...item,
         rawData: rawData ? rawData.toString() : ''
       })))

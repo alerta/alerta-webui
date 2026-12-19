@@ -110,6 +110,14 @@ describe('Alerts CSV export', () => {
     expect(download).toHaveBeenCalledWith(expect.objectContaining({filename: 'Alerts_ALL'}))
   })
 
+  it('writes the attribute values of each alert to its own row', () => {
+    exportCsv([alert({attributes: {region: 'eu', ip: '10.0.0.1'}}), alert({id: 'a2', attributes: {region: 'us'}})])
+
+    const rows = exportedRows()
+    expect(rows[0]).toMatchObject({'attributes.region': 'eu', 'attributes.ip': '10.0.0.1'})
+    expect(rows[1]).toMatchObject({'attributes.region': 'us', 'attributes.ip': ''})
+  })
+
   it('writes nested attribute values as JSON', () => {
     exportCsv([alert({attributes: {labels: {team: 'web'}, ports: [80, 443]}})])
 
