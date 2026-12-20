@@ -1,5 +1,5 @@
 # build stage
-FROM node:12-alpine as build-stage
+FROM node:14-alpine as build-stage
 RUN apk add --no-cache git
 WORKDIR /app
 COPY package*.json ./
