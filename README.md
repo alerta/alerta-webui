@@ -1,11 +1,27 @@
 Alerta Web UI 7.0
 =================
 
-[![Actions Status](https://github.com/alerta/alerta-webui/workflows/CI%20Tests/badge.svg)](https://github.com/alerta/alerta-webui/actions) [![Slack chat](https://img.shields.io/badge/chat-on%20slack-blue?logo=slack)](https://slack.alerta.dev)
+[![Actions Status](https://github.com/alerta/alerta-webui/workflows/CI%20Tests/badge.svg)](https://github.com/alerta/alerta-webui/actions)
 
 Version 7.0 of the Alerta web UI is a [VueJS](https://vuejs.org/) web app.
 
 ![webui](/docs/images/alerta-webui-v7.png?raw=true&v=1)
+
+Project Status
+--------------
+
+Alerta is maintained by one person in their spare time, so the quickest way
+to get something fixed is to send the fix.
+
+- **Bug or feature:** open an issue *and* a pull request that fixes it, and
+  I'll review and merge it. A focused PR with a test moves fast; an issue on
+  its own may wait a long time.
+- **Security:** never in a public issue or PR. Report privately through GitHub
+  (Security → Report a vulnerability) or to security@alerta.io. These are
+  handled first.
+- **Releases:** fixes ship in patch releases of the latest 8.x version.
+- **Integrations** with third-party products are best published as your own
+  package.
 
 Installation
 ------------
