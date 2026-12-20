@@ -7,6 +7,11 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "vue"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "uuid"
+        update-types: ["version-update:semver-major"]
     groups:
       security:
         applies-to: security-updates
