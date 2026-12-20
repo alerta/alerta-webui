@@ -579,7 +579,7 @@
                     </div>
                     <div class="flex xs6 text-xs-left">
                       <div>
-                        <span v-html="item.text" />
+                        <span v-safe-html="item.text" />
                       </div>
                     </div>
                   </div>
@@ -726,8 +726,8 @@
                       </div>
                       <div
                         v-else-if="typeof value === 'string' && (value.includes('http://') || value.includes('https://'))"
+                        v-safe-html="value"
                         class="link-text"
-                        v-html="value"
                       />
                       <div
                         v-else

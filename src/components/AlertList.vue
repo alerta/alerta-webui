@@ -150,7 +150,7 @@
             >
               <div class="fixed-table">
                 <div class="text-truncate">
-                  <span v-html="props.item.value" />
+                  <span v-safe-html="props.item.value" />
                 </div>
               </div>
             </span>
@@ -159,7 +159,7 @@
             >
               <div class="fixed-table">
                 <div class="text-truncate">
-                  <span v-html="props.item.text" />
+                  <span v-safe-html="props.item.text" />
                 </div>
               </div>
             </span>
@@ -177,7 +177,7 @@
             <span
               v-if="props.item.attributes.hasOwnProperty(col)"
             >
-              <span v-html="props.item.attributes[col]" />
+              <span v-safe-html="props.item.attributes[col]" />
             </span>
             <span
               v-if="col == 'origin'"

@@ -20,6 +20,7 @@ module.exports = {
     "vue/script-indent": ["error", 2],
     "vue/multi-word-component-names": "off",
     "vue/no-v-text-v-html-on-component": "off",
+    "vue/no-v-html": "error",
     "prefer-rest-params": "off",
   },
   parserOptions: {
