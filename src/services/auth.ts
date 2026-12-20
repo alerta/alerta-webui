@@ -13,6 +13,7 @@ function getRedirectUri(path: string) {
 
 export function vueAuth(config) {
   const basePath = config.base_path || process.env.BASE_URL
+  const oidcAuthUrl = config.oidc_auth_url
   return new VueAuthenticate(Vue.prototype.$http, {
     tokenPath: 'token',
     tokenName: 'token',
@@ -26,7 +27,8 @@ export function vueAuth(config) {
         name: 'Azure Active Directory',
         url: '/auth/azure',
         clientId: config.client_id,
-        authorizationEndpoint: `https://login.microsoftonline.com/${config.azure_tenant}/oauth2/v2.0/authorize`,
+        authorizationEndpoint:
+          oidcAuthUrl || `https://login.microsoftonline.com/${config.azure_tenant}/oauth2/v2.0/authorize`,
         redirectUri: getRedirectUri(basePath),
         requiredUrlParams: ['scope'],
         optionalUrlParams: ['display', 'state'],
@@ -40,7 +42,8 @@ export function vueAuth(config) {
         name: 'Amazon Cognito',
         url: '/auth/openid',
         clientId: config.client_id,
-        authorizationEndpoint: `https://${config.cognito_domain}.auth.${config.aws_region}.amazoncognito.com/login`,
+        authorizationEndpoint:
+          oidcAuthUrl || `https://${config.cognito_domain}.auth.${config.aws_region}.amazoncognito.com/login`,
         redirectUri: getRedirectUri(basePath),
         requiredUrlParams: ['scope'],
         optionalUrlParams: ['display', 'state'],
@@ -62,7 +65,7 @@ export function vueAuth(config) {
         name: 'GitLab',
         url: '/auth/gitlab',
         clientId: config.client_id,
-        authorizationEndpoint: `${config.gitlab_url}/oauth/authorize`,
+        authorizationEndpoint: oidcAuthUrl || `${config.gitlab_url}/oauth/authorize`,
         redirectUri: getRedirectUri(basePath),
         requiredUrlParams: ['scope'],
         optionalUrlParams: ['display', 'state'],
@@ -76,13 +79,15 @@ export function vueAuth(config) {
         name: 'Google',
         url: '/auth/google',
         clientId: config.client_id,
-        redirectUri: getRedirectUri(basePath)
+        redirectUri: getRedirectUri(basePath),
+        ...(oidcAuthUrl ? {authorizationEndpoint: oidcAuthUrl} : {})
       },
       keycloak: {
         name: 'Keycloak',
         url: '/auth/keycloak',
         clientId: config.client_id,
-        authorizationEndpoint: `${config.keycloak_url}/realms/${config.keycloak_realm}/protocol/openid-connect/auth`,
+        authorizationEndpoint:
+          oidcAuthUrl || `${config.keycloak_url}/realms/${config.keycloak_realm}/protocol/openid-connect/auth`,
         redirectUri: getRedirectUri(basePath),
         requiredUrlParams: ['scope'],
         optionalUrlParams: ['display', 'state'],
@@ -96,7 +101,7 @@ export function vueAuth(config) {
         name: 'OpenID',
         url: '/auth/openid',
         clientId: config.client_id,
-        authorizationEndpoint: config.oidc_auth_url,
+        authorizationEndpoint: oidcAuthUrl,
         redirectUri: getRedirectUri(basePath),
         requiredUrlParams: ['scope'],
         optionalUrlParams: ['display', 'state'],
