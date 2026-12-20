@@ -263,19 +263,18 @@ const actions = {
       )
     }
 
-    // Async funcion to retrieve the whole list of environments from API with pagination
     async function getAllEnvironments(params: URLSearchParams) {
       let next = true
-      const allEnvironments: any = []
+      const allEnvironments: any[] = []
       while (next) {
         const data = await AlertsApi.getEnvironments(params)
         const { environments, more, page } = data
 
         // Add current page environments to results
         allEnvironments.push(...environments)
-        
+
         // Check if there are more pages
-        next = more
+        next = more && environments.length > 0
 
         // add server-side paging
         params.set('page', (page + 1).toString())
