@@ -268,7 +268,7 @@ const actions = {
       const allEnvironments: any[] = []
       while (next) {
         const data = await AlertsApi.getEnvironments(params)
-        const { environments, more, page } = data
+        const {environments, more, page} = data
 
         // Add current page environments to results
         allEnvironments.push(...environments)
