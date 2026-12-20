@@ -12,6 +12,12 @@ DOMPurify.addHook('afterSanitizeAttributes', node => {
   }
 })
 
+const TAG = /<\/?[a-z][^>]*>/i
+
+export function hasMarkup(value: unknown): boolean {
+  return typeof value === 'string' && (value.includes('http://') || value.includes('https://') || TAG.test(value))
+}
+
 export function sanitizeHtml(value: unknown): string {
   if (value === null || value === undefined) {
     return ''

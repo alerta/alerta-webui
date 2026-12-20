@@ -1,6 +1,6 @@
 import Vue from 'vue'
 
-import {sanitizeHtml} from '@/common/sanitize'
+import {hasMarkup, sanitizeHtml} from '@/common/sanitize'
 import '@/directives/safeHtml'
 
 describe('sanitizeHtml', () => {
@@ -67,5 +67,21 @@ describe('v-safe-html', () => {
     vm.html = '<img src=x onerror=alert(1)><i>c</i>'
     await vm.$nextTick()
     expect(vm.$el.innerHTML).toBe('<i>c</i>')
+  })
+})
+
+describe('hasMarkup', () => {
+  it('is true for strings with HTML tags or URLs', () => {
+    expect(hasMarkup('<pre>diff text</pre>')).toBe(true)
+    expect(hasMarkup('line one<br>line two')).toBe(true)
+    expect(hasMarkup('see https://example.com')).toBe(true)
+  })
+
+  it('is false for plain text and non-strings', () => {
+    expect(hasMarkup('disk 95% full')).toBe(false)
+    expect(hasMarkup('a < b and c > d')).toBe(false)
+    expect(hasMarkup(42)).toBe(false)
+    expect(hasMarkup(['<b>x</b>'])).toBe(false)
+    expect(hasMarkup(null)).toBe(false)
   })
 })
