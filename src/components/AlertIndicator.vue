@@ -33,6 +33,7 @@
                 :key="severity"
                 class="count text-xs-center py-2"
                 :style="{ 'background-color': severityColor(severity) }"
+                @click.stop="selectAsi(severity)"
               >
                 {{ counts[severity] || 0 }}
               </div>
@@ -95,9 +96,13 @@ export default {
     this.cancelTimer()
   },
   methods: {
-    selectAsi() {
-      this.setSearch(new URLSearchParams(this.query))
-      this.setFilter(new URLSearchParams(this.query))
+    selectAsi(severity) {
+      const query = new URLSearchParams(this.query)
+      if (severity) {
+        query.set('severity', severity)
+      }
+      this.setSearch(query)
+      this.setFilter(query)
       this.refreshList()
     },
     setSearch(query) {
@@ -162,6 +167,14 @@ export default {
 </script>
 
 <style scoped>
+.alert-indicator {
+  cursor: pointer;
+}
+
+.count:hover {
+  filter: brightness(0.9);
+}
+
 .alert-indicator .v-card__text div {
   height: 34px;
   font-weight: bold;
