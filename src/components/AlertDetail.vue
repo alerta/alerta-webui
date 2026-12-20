@@ -725,7 +725,7 @@
                         </span>
                       </div>
                       <div
-                        v-else-if="typeof value === 'string' && (value.includes('http://') || value.includes('https://'))"
+                        v-else-if="hasMarkup(value)"
                         v-safe-html="value"
                         class="link-text"
                       />
@@ -860,6 +860,7 @@ import DateTime from './lib/DateTime'
 import AlertActions from '@/components/AlertActions'
 import i18n from '@/plugins/i18n'
 import nunjucks from 'nunjucks'
+import {hasMarkup} from '@/common/sanitize'
 
 export default {
   components: {
@@ -956,6 +957,7 @@ export default {
     this.getNotes(this.id)
   },
   methods: {
+    hasMarkup,
     getAlert() {
       this.$store.dispatch('alerts/getAlert', this.id)
     },
@@ -1113,6 +1115,10 @@ div.clickable, span.clickable {
 
 div.clickable:hover, span.clickable:hover, div.link-text a:hover {
   text-decoration: none;
+}
+
+div.link-text pre {
+  white-space: pre-wrap;
 }
 
 #alerta .v-chip__content {
