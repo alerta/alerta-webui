@@ -3,6 +3,8 @@ name: Release
 on:
   push:
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ master ]
 
 env:
   SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -51,6 +53,7 @@ jobs:
           zip alerta-webui.zip -r dist/*
           tar cvfz alerta-webui.tar.gz dist/*
       - name: Upload Zip File
+        if: github.event_name == 'push'
         id: upload-zip-file
         uses: softprops/action-gh-release@v2
         with:
@@ -58,6 +61,7 @@ jobs:
           name: Release ${{ github.ref_name }}
           files: ./alerta-webui.zip
       - name: Upload Compressed TAR File
+        if: github.event_name == 'push'
         id: upload-tarball
         uses: softprops/action-gh-release@v2
         with:
