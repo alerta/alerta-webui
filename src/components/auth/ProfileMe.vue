@@ -166,9 +166,79 @@
           <v-list-tile-sub-title>{{ $t('Scopes') }}</v-list-tile-sub-title>
         </v-list-tile-content>
       </v-list-tile>
+      <v-list-tile
+        v-if="canChangePassword && !changingPassword"
+        class="change-password"
+        @click="changingPassword = true"
+      >
+        <v-list-tile-action>
+          <v-icon>lock</v-icon>
+        </v-list-tile-action>
+        <v-list-tile-content>
+          <v-list-tile-title>{{ $t('ChangePassword') }}</v-list-tile-title>
+        </v-list-tile-content>
+      </v-list-tile>
     </v-list>
 
-    <v-card-actions>
+    <template v-if="changingPassword">
+      <v-divider />
+      <v-form
+        ref="passwordForm"
+        class="px-3 pt-3"
+        @submit.prevent="changePassword"
+      >
+        <v-text-field
+          v-model="currentPassword"
+          name="current-password"
+          autocomplete="current-password"
+          :type="showPassword ? 'text' : 'password'"
+          :label="$t('CurrentPassword')"
+          :rules="[rules.required]"
+        />
+        <v-text-field
+          v-model="newPassword"
+          name="new-password"
+          autocomplete="new-password"
+          :type="showPassword ? 'text' : 'password'"
+          :label="$t('NewPassword')"
+          :append-icon="showPassword ? 'visibility_off' : 'visibility'"
+          :rules="[rules.min]"
+          @click:append="showPassword = !showPassword"
+        />
+        <v-text-field
+          v-model="confirmPassword"
+          name="confirm-password"
+          autocomplete="new-password"
+          :type="showPassword ? 'text' : 'password'"
+          :label="$t('ConfirmPassword')"
+          :rules="[rules.passwordMatch]"
+        />
+        <button
+          type="submit"
+          hidden
+        />
+      </v-form>
+    </template>
+
+    <v-card-actions v-if="changingPassword">
+      <v-spacer />
+      <v-btn
+        flat
+        @click="cancelPassword"
+      >
+        {{ $t('Cancel') }}
+      </v-btn>
+      <v-btn
+        color="primary"
+        flat
+        :loading="isSaving"
+        @click="changePassword"
+      >
+        {{ $t('Save') }}
+      </v-btn>
+    </v-card-actions>
+
+    <v-card-actions v-else>
       <v-spacer />
 
       <v-btn
@@ -198,7 +268,18 @@ export default {
       required: true
     }
   },
-  data: () => ({
+  data: vm => ({
+    changingPassword: false,
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+    showPassword: false,
+    isSaving: false,
+    rules: {
+      required: v => !!v || i18n.t('Required'),
+      min: v => (v && v.length >= 6) || i18n.t('Min6Char'),
+      passwordMatch: v => v === vm.newPassword || i18n.t('PasswordNotMatch')
+    },
     provider: {
       basic: { icon: 'fas fa-id-card', text: 'BasicAuth' },
       ldap: { icon: 'fas fa-id-card', text: 'LDAP' },
@@ -214,6 +295,9 @@ export default {
     }
   }),
   computed: {
+    canChangePassword() {
+      return this.profile.provider === 'basic'
+    },
     scopes() {
       return this.$store.getters['auth/scopes']
     },
@@ -241,7 +325,25 @@ export default {
         })
       this.close()
     },
+    changePassword() {
+      if (!this.$refs.passwordForm.validate()) return
+      this.isSaving = true
+      this.$store
+        .dispatch('users/changePassword', [this.currentPassword, this.newPassword])
+        .then(() => this.cancelPassword(), () => {})
+        .then(() => {
+          this.isSaving = false
+        })
+    },
+    cancelPassword() {
+      this.changingPassword = false
+      this.currentPassword = ''
+      this.newPassword = ''
+      this.confirmPassword = ''
+      this.showPassword = false
+    },
     close() {
+      this.cancelPassword()
       this.$emit('close')
     }
   }
