@@ -118,7 +118,7 @@ function safeRedirect(path: unknown): string {
   return typeof path === 'string' && /^\/(?![/\\])/.test(path) ? path : '/'
 }
 
-export function makeAuth(config) {
+export function makeAuth(config, navigate = (url: string) => window.location.assign(url)) {
   const basePath = (config.base_path || process.env.BASE_URL || '/').replace(/\/$/, '')
   const options = {providers: providers(config)}
 
@@ -194,7 +194,7 @@ export function makeAuth(config) {
       }
       const pending: PendingLogin = {provider: name, state: randomState(), redirect: safeRedirect(redirect)}
       window.sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending))
-      window.location.assign(authorizationUrl(provider, pending.state))
+      navigate(authorizationUrl(provider, pending.state))
       return new Promise(() => {})
     },
 

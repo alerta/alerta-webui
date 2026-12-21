@@ -82,7 +82,8 @@ describe('makeAuth', () => {
   const post = axios.post as jest.Mock
 
   beforeAll(() => {
-    Object.defineProperty(window, 'crypto', {value: require('crypto').webcrypto, configurable: true})
+    const {randomFillSync} = require('crypto')
+    Object.defineProperty(window, 'crypto', {value: {getRandomValues: randomFillSync}, configurable: true})
   })
 
   beforeEach(() => {
@@ -134,28 +135,24 @@ describe('makeAuth', () => {
   })
 
   describe('authenticate', () => {
-    const location = window.location
-
-    afterEach(() => {
-      Object.defineProperty(window, 'location', {value: location, configurable: true})
-    })
-
     it('redirects to the provider with a random state remembered for the callback', () => {
-      const assign = jest.fn()
-      Object.defineProperty(window, 'location', {value: {origin: location.origin, assign}, configurable: true})
+      const navigate = jest.fn()
 
-      makeAuth(config).authenticate('keycloak', '/alerts?status=open')
+      makeAuth(config, navigate).authenticate('keycloak', '/alerts?status=open')
 
       const pending = JSON.parse(window.sessionStorage.getItem('auth.oauth') as string)
-      expect(pending).toEqual({provider: 'keycloak', state: expect.stringMatching(/^[0-9a-f]{32}$/), redirect: '/alerts?status=open'})
-      const url = new URL(assign.mock.calls[0][0])
+      expect(pending).toEqual({
+        provider: 'keycloak',
+        state: expect.stringMatching(/^[0-9a-f]{32}$/),
+        redirect: '/alerts?status=open'
+      })
+      const url = new URL(navigate.mock.calls[0][0])
       expect(url.origin + url.pathname).toBe('https://keycloak.example.com/realms/ops/protocol/openid-connect/auth')
       expect(url.searchParams.get('state')).toBe(pending.state)
     })
 
     it('never redirects back off-site after login', () => {
-      Object.defineProperty(window, 'location', {value: {origin: location.origin, assign: jest.fn()}, configurable: true})
-      const auth = makeAuth(config)
+      const auth = makeAuth(config, jest.fn())
       for (const redirect of ['//evil.example.com', '/\\evil.example.com', 'https://evil.example.com']) {
         auth.authenticate('openid', redirect)
         expect(JSON.parse(window.sessionStorage.getItem('auth.oauth') as string).redirect).toBe('/')
@@ -163,7 +160,11 @@ describe('makeAuth', () => {
     })
 
     it('rejects unknown providers', async () => {
-      await expect(makeAuth(config).authenticate('nope')).rejects.toThrow('Unknown authentication provider (nope)')
+      const navigate = jest.fn()
+      await expect(makeAuth(config, navigate).authenticate('nope')).rejects.toThrow(
+        'Unknown authentication provider (nope)'
+      )
+      expect(navigate).not.toHaveBeenCalled()
     })
   })
 
