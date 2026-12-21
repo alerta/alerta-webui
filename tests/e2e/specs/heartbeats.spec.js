@@ -13,8 +13,8 @@ describe('Heartbeats', () => {
   it('shows heartbeat status', () => {
     cy.visit('/heartbeats')
     cy.wait('@getHeartbeats')
-    cy.contains('ok').should('be.visible')
-    cy.contains('slow').should('be.visible')
+    cy.get('table').contains('.label', 'Ok').should('be.visible')
+    cy.get('table').contains('.label', 'Slow').should('be.visible')
   })
 
   it('can delete a heartbeat', () => {
@@ -25,10 +25,8 @@ describe('Heartbeats', () => {
     cy.visit('/heartbeats')
     cy.wait('@getHeartbeats')
 
-    // Look for a delete button/icon
-    cy.get('table').within(() => {
-      cy.get('button, .v-icon').first().should('be.visible')
-    })
+    cy.contains('tr', 'web01').contains('button', 'delete').click({ force: true })
+    cy.wait('@deleteHeartbeat')
   })
 
   it('handles empty heartbeats', () => {

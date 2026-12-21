@@ -16,7 +16,7 @@ describe('Blackouts', () => {
   it('shows blackout details', () => {
     cy.visit('/blackouts')
     cy.wait('@getBlackouts')
-    cy.contains('Production').should('be.visible')
+    cy.get('table').contains('Production').should('be.visible')
   })
 
   it('can create a new blackout', () => {

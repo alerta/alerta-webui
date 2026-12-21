@@ -22,9 +22,9 @@ describe('Alert List', () => {
   it('displays alert severity and status', () => {
     cy.visit('/alerts')
     cy.wait('@getAlerts')
-    cy.contains('critical').should('be.visible')
-    cy.contains('warning').should('be.visible')
-    cy.contains('major').should('be.visible')
+    cy.get('table').contains('Critical').should('be.visible')
+    cy.get('table').contains('Warning').should('be.visible')
+    cy.get('table').contains('Major').should('be.visible')
   })
 
   it('displays alert details like resource and event', () => {
