@@ -11,7 +11,7 @@ jest.mock('@/services/api/auth.service', () => ({
 
 import AuthApi from '@/services/api/auth.service'
 
-function createMockVueAuth(overrides: any = {}) {
+function createMockAuth(overrides: any = {}) {
   return {
     isAuthenticated: jest.fn().mockReturnValue(false),
     getToken: jest.fn().mockReturnValue(null),
@@ -19,6 +19,7 @@ function createMockVueAuth(overrides: any = {}) {
     register: jest.fn().mockResolvedValue({}),
     login: jest.fn().mockResolvedValue({}),
     authenticate: jest.fn().mockResolvedValue({}),
+    completeLogin: jest.fn().mockResolvedValue(false),
     logout: jest.fn().mockResolvedValue({}),
     setToken: jest.fn(),
     options: {providers: {github: {}}},
@@ -28,13 +29,13 @@ function createMockVueAuth(overrides: any = {}) {
 
 describe('auth store', () => {
   describe('initial state', () => {
-    it('reads initial auth state from vueAuth', () => {
-      const vueAuth = createMockVueAuth({
+    it('reads initial auth state', () => {
+      const auth = createMockAuth({
         isAuthenticated: jest.fn().mockReturnValue(true),
         getToken: jest.fn().mockReturnValue('abc123'),
         getPayload: jest.fn().mockReturnValue({preferred_username: 'admin'})
       })
-      const store = makeStore(vueAuth)
+      const store = makeStore(auth)
 
       expect(store.state.isAuthenticated).toBe(true)
       expect(store.state.token).toBe('abc123')
@@ -47,7 +48,7 @@ describe('auth store', () => {
     let store: any
 
     beforeEach(() => {
-      store = makeStore(createMockVueAuth())
+      store = makeStore(createMockAuth())
     })
 
     it('SET_AUTH sets authenticated state', () => {
@@ -56,6 +57,12 @@ describe('auth store', () => {
       expect(state.isAuthenticated).toBe(true)
       expect(state.token).toBe('token123')
       expect(state.payload).toEqual({preferred_username: 'user1'})
+    })
+
+    it('SET_AUTH clears a previous login error', () => {
+      const state = {...store.state, error: 'failed'}
+      store.mutations.SET_AUTH(state, ['token123', {}])
+      expect(state.error).toBeNull()
     })
 
     it('RESET_AUTH clears auth state', () => {
@@ -81,37 +88,37 @@ describe('auth store', () => {
 
   describe('getters', () => {
     it('isLoggedIn reflects authentication state', () => {
-      const store = makeStore(createMockVueAuth())
+      const store = makeStore(createMockAuth())
       expect(store.getters.isLoggedIn({isAuthenticated: false})).toBe(false)
       expect(store.getters.isLoggedIn({isAuthenticated: true})).toBe(true)
     })
 
     it('getUsername returns preferred_username from payload', () => {
-      const store = makeStore(createMockVueAuth())
+      const store = makeStore(createMockAuth())
       expect(store.getters.getUsername({payload: {preferred_username: 'admin'}})).toBe('admin')
       expect(store.getters.getUsername({payload: {}})).toBeUndefined()
     })
 
     it('getAvatar returns picture from payload', () => {
-      const store = makeStore(createMockVueAuth())
+      const store = makeStore(createMockAuth())
       expect(store.getters.getAvatar({payload: {picture: 'http://img/avatar.png'}})).toBe('http://img/avatar.png')
     })
 
     it('scopes splits scope string into array', () => {
-      const store = makeStore(createMockVueAuth())
+      const store = makeStore(createMockAuth())
       expect(store.getters.scopes({payload: {scope: 'read write admin'}})).toEqual(['read', 'write', 'admin'])
       expect(store.getters.scopes({payload: {}})).toEqual([])
       expect(store.getters.scopes({payload: null})).toEqual([])
     })
 
     it('customers returns customer list or ALL wildcard', () => {
-      const store = makeStore(createMockVueAuth())
+      const store = makeStore(createMockAuth())
       expect(store.getters.customers({payload: {customers: ['Acme']}})).toEqual(['Acme'])
       expect(store.getters.customers({payload: {customers: []}})).toEqual(['ALL (*)'])
     })
 
     it('isAdmin checks for admin scope when logged in', () => {
-      const store = makeStore(createMockVueAuth())
+      const store = makeStore(createMockAuth())
       const mockGetters = {
         isLoggedIn: true,
         scopes: ['read', 'write', 'admin']
@@ -126,25 +133,25 @@ describe('auth store', () => {
       expect(store.getters.isAdmin({}, mockGetters)).toBe(false)
     })
 
-    it('getOptions returns vueAuth options', () => {
-      const vueAuth = createMockVueAuth()
-      const store = makeStore(vueAuth)
-      expect(store.getters.getOptions()).toBe(vueAuth.options)
+    it('getOptions returns auth options', () => {
+      const auth = createMockAuth()
+      const store = makeStore(auth)
+      expect(store.getters.getOptions()).toBe(auth.options)
     })
   })
 
   describe('actions', () => {
-    let vueAuth: any
+    let auth: any
     let store: any
     let commit: jest.Mock
     let dispatch: jest.Mock
 
     beforeEach(() => {
-      vueAuth = createMockVueAuth({
+      auth = createMockAuth({
         getToken: jest.fn().mockReturnValue('new-token'),
         getPayload: jest.fn().mockReturnValue({preferred_username: 'user1', scope: 'read write'})
       })
-      store = makeStore(vueAuth)
+      store = makeStore(auth)
       commit = jest.fn()
       dispatch = jest.fn().mockResolvedValue(undefined)
     })
@@ -159,7 +166,7 @@ describe('auth store', () => {
           text: ''
         }
       )
-      expect(vueAuth.register).toHaveBeenCalledWith({
+      expect(auth.register).toHaveBeenCalledWith({
         name: 'Test',
         email: 'test@test.com',
         password: 'pass',
@@ -172,27 +179,43 @@ describe('auth store', () => {
 
     it('login authenticates and sets auth state', async () => {
       await store.actions.login({commit, dispatch}, {username: 'user', password: 'pass'})
-      expect(vueAuth.login).toHaveBeenCalledWith({username: 'user', password: 'pass'})
+      expect(auth.login).toHaveBeenCalledWith({username: 'user', password: 'pass'})
       expect(commit).toHaveBeenCalledWith('SET_AUTH', ['new-token', expect.any(Object)])
       expect(dispatch).toHaveBeenCalledWith('getUserPrefs', {}, {root: true})
     })
 
     it('login rethrows on failure', async () => {
-      vueAuth.login.mockRejectedValue(new Error('bad creds'))
+      auth.login.mockRejectedValue(new Error('bad creds'))
       await expect(store.actions.login({commit, dispatch}, {username: 'user', password: 'wrong'})).rejects.toThrow(
         'bad creds'
       )
     })
 
-    it('authenticate handles OAuth flow', async () => {
-      await store.actions.authenticate({commit, dispatch}, 'github')
-      expect(vueAuth.authenticate).toHaveBeenCalledWith('github')
+    it('authenticate starts the OAuth redirect with the page to return to', async () => {
+      await store.actions.authenticate({commit, dispatch}, {provider: 'github', redirect: '/alerts'})
+      expect(auth.authenticate).toHaveBeenCalledWith('github', '/alerts')
+    })
+
+    it('completeLogin sets auth state after an OAuth callback', async () => {
+      auth.completeLogin.mockResolvedValue(true)
+      await store.actions.completeLogin({commit})
       expect(commit).toHaveBeenCalledWith('SET_AUTH', ['new-token', expect.any(Object)])
     })
 
+    it('completeLogin leaves auth state alone on a normal page load', async () => {
+      await store.actions.completeLogin({commit})
+      expect(commit).not.toHaveBeenCalled()
+    })
+
+    it('completeLogin keeps the error for the login page', async () => {
+      auth.completeLogin.mockRejectedValue({message: 'x', response: {data: {message: 'Invalid code'}}})
+      await store.actions.completeLogin({commit})
+      expect(commit).toHaveBeenCalledWith('SET_ERROR', 'Invalid code')
+    })
+
     it('setToken directly sets token and loads prefs', () => {
-      store.actions.setToken({commit, dispatch}, 'direct-token')
-      expect(vueAuth.setToken).toHaveBeenCalledWith('direct-token')
+      store.actions.setToken({commit, dispatch}, {status: 'ok', token: 'direct-token'})
+      expect(auth.setToken).toHaveBeenCalledWith('direct-token')
       expect(commit).toHaveBeenCalledWith('SET_AUTH', ['direct-token', expect.any(Object)])
       expect(dispatch).toHaveBeenCalledWith('getUserPrefs', {}, {root: true})
     })
@@ -219,7 +242,7 @@ describe('auth store', () => {
 
     it('logout clears auth state', async () => {
       await store.actions.logout({commit})
-      expect(vueAuth.logout).toHaveBeenCalled()
+      expect(auth.logout).toHaveBeenCalled()
       expect(commit).toHaveBeenCalledWith('RESET_AUTH')
     })
   })

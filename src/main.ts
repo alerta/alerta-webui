@@ -8,7 +8,7 @@ import {sync} from 'vuex-router-sync'
 import axios from 'axios'
 import {makeStore} from '@/store/modules/auth.store'
 import {makeInterceptors} from '@/services/api/interceptors'
-import {vueAuth} from '@/services/auth'
+import {makeAuth} from '@/services/auth'
 import GoogleAnalytics from '@/plugins/analytics'
 import i18n from '@/plugins/i18n'
 
@@ -30,15 +30,18 @@ import '@/filters/until'
 
 export const store = createStore()
 
-bootstrap.getConfig().then(config => {
-  const router = createRouter(config.base_path)
-
+bootstrap.getConfig().then(async config => {
   Vue.prototype.$config = config
   store.dispatch('updateConfig', config)
   store.dispatch('alerts/setFilter', config.filter)
-  store.registerModule('auth', makeStore(vueAuth(config)))
   axios.defaults.baseURL = config.endpoint
 
+  const auth = makeAuth(config)
+  store.registerModule('auth', makeStore(auth))
+  axios.interceptors.request.use(auth.authorize)
+  await store.dispatch('auth/completeLogin')
+
+  const router = createRouter(config.base_path)
   const interceptors = makeInterceptors(router)
   axios.interceptors.request.use(interceptors.requestIdHeader, undefined)
   axios.interceptors.response.use(undefined, interceptors.interceptErrors)

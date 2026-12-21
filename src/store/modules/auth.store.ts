@@ -1,13 +1,16 @@
 import AuthApi from '@/services/api/auth.service'
 
-export function makeStore(vueAuth) {
+import {Auth} from '@/services/auth'
+
+export function makeStore(auth: Auth) {
   return {
     namespaced: true,
 
     state: {
-      isAuthenticated: vueAuth.isAuthenticated(),
-      token: vueAuth.getToken(),
-      payload: vueAuth.getPayload(),
+      isAuthenticated: auth.isAuthenticated(),
+      token: auth.getToken(),
+      payload: auth.getPayload(),
+      error: null,
 
       isSending: false
     },
@@ -17,6 +20,10 @@ export function makeStore(vueAuth) {
         state.isAuthenticated = true
         state.token = token
         state.payload = payload
+        state.error = null
+      },
+      SET_ERROR(state, error) {
+        state.error = error
       },
       RESET_AUTH(state) {
         state.isAuthenticated = false
@@ -34,38 +41,38 @@ export function makeStore(vueAuth) {
     actions: {
       signup({commit, dispatch}, {name, email, password, text}) {
         commit('SET_SENDING')
-        return vueAuth
+        return auth
           .register({
             name,
             email,
             password,
             text
           })
-          .then(() => commit('SET_AUTH', [vueAuth.getToken(), vueAuth.getPayload()]))
+          .then(() => commit('SET_AUTH', [auth.getToken(), auth.getPayload()]))
           .then(() => dispatch('getUserPrefs', {}, {root: true}))
           .finally(() => commit('RESET_SENDING'))
       },
       login({commit, dispatch}, credentials) {
-        return vueAuth
+        return auth
           .login(credentials)
-          .then(() => commit('SET_AUTH', [vueAuth.getToken(), vueAuth.getPayload()]))
+          .then(() => commit('SET_AUTH', [auth.getToken(), auth.getPayload()]))
           .then(() => dispatch('getUserPrefs', {}, {root: true}))
           .catch(error => {
             throw error
           })
       },
-      authenticate({commit, dispatch}, provider) {
-        return vueAuth
-          .authenticate(provider)
-          .then(() => commit('SET_AUTH', [vueAuth.getToken(), vueAuth.getPayload()]))
-          .then(() => dispatch('getUserPrefs', {}, {root: true}))
-          .catch(error => {
-            throw error
-          })
+      authenticate(context, {provider, redirect}) {
+        return auth.authenticate(provider, redirect)
       },
-      setToken({commit, dispatch}, token) {
-        vueAuth.setToken(token)
-        commit('SET_AUTH', [token, vueAuth.getPayload()])
+      completeLogin({commit}) {
+        return auth
+          .completeLogin()
+          .then(done => done && commit('SET_AUTH', [auth.getToken(), auth.getPayload()]))
+          .catch(error => commit('SET_ERROR', error.response?.data?.message || error.message))
+      },
+      setToken({commit, dispatch}, {token}) {
+        auth.setToken(token)
+        commit('SET_AUTH', [token, auth.getPayload()])
         dispatch('getUserPrefs', {}, {root: true})
       },
       confirm({commit}, token) {
@@ -79,7 +86,7 @@ export function makeStore(vueAuth) {
         return AuthApi.reset(token, password)
       },
       logout({commit}) {
-        return vueAuth
+        return auth
           .logout()
           .then(response => {
             return response
@@ -90,7 +97,7 @@ export function makeStore(vueAuth) {
 
     getters: {
       getOptions() {
-        return vueAuth.options
+        return auth.options
       },
       getPayload(state) {
         return state.payload

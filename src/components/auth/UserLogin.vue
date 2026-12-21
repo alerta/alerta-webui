@@ -163,8 +163,13 @@ export default {
     }
   },
   created() {
+    const loginError = this.$store.state.auth.error
     if (this.$config.provider == 'saml2') {
       this.authenticateUsingSAML()
+    } else if (loginError) {
+      this.$store.commit('auth/SET_ERROR', null)
+      this.message = i18n.t('AuthNotPossible')
+      this.error = loginError
     } else if (this.authProvider) {
       this.authenticate()
     }
@@ -183,10 +188,10 @@ export default {
     authenticate() {
       if (this.authProvider) {
         this.message = `Authenticating with ${this.authProvider} ...`
+        this.error = null
         this.$store
-          .dispatch('auth/authenticate', this.$config.provider)
-          .then(() => this.$router.push({ path: this.$route.query.redirect || '/' }))
-          .catch(error => this.error = error.response.data.message)
+          .dispatch('auth/authenticate', {provider: this.$config.provider, redirect: this.$route.query.redirect})
+          .catch(error => this.error = error.message)
       } else {
         this.message = i18n.t('AuthNotPossible')
         this.error = `Unknown authentication provider (${this.$config.provider})`
