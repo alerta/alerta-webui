@@ -47,6 +47,11 @@ const actions = {
       dispatch('getUsers')
     })
   },
+  changePassword({dispatch}, [currentPassword, password]) {
+    return UsersApi.updateMe({currentPassword, password}).then(() =>
+      dispatch('notifications/success', i18n.t('PasswordChanged'), {root: true})
+    )
+  },
   setUserStatus({dispatch, commit}, [userId, status]) {
     return UsersApi.updateUser(userId, {status: status})
       .then(response => {

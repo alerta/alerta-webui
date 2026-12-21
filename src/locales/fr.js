@@ -346,6 +346,10 @@ export const fr = {
   ChooseNewPassword: 'Choisissez un nouveau mot de passe',
   ConfirmPassword: 'Confirmer mot de passe',
   ResetPassword: 'Réinitialiser le mot de passe',
+  ChangePassword: 'Changer le mot de passe',
+  CurrentPassword: 'Mot de passe actuel',
+  NewPassword: 'Nouveau mot de passe',
+  PasswordChanged: 'Mot de passe modifié.',
 
   // User Signup
   CreateAlertaAccount: 'Créez votre compte Alerta',

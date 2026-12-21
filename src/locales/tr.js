@@ -348,6 +348,10 @@ export const tr = {
   ChooseNewPassword: 'Yeni bir parola seç',
   ConfirmPassword: 'Parolayı teyid et',
   ResetPassword: 'Parolayı Yenile',
+  ChangePassword: 'Parolayı değiştir',
+  CurrentPassword: 'Mevcut parola',
+  NewPassword: 'Yeni parola',
+  PasswordChanged: 'Parola değiştirildi.',
 
   // User Signup
   CreateAlertaAccount: 'Alerta hesabı oluşturun',
