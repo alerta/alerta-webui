@@ -66,6 +66,6 @@
     "dateRange": [null, null]
   },
   "sort_by": ["severity", "lastReceiveTime"],
-  "columns": [],
+  "columns": ["severity", "status", "lastReceiveTime", "timeoutLeft", "duplicateCount", "customer", "environment", "service", "resource", "event", "value", "text"],
   "environments": []
 }

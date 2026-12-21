@@ -26,7 +26,7 @@ describe('Users', () => {
   it('shows user status', () => {
     cy.visit('/users')
     cy.wait('@getUsers')
-    cy.contains('active').should('be.visible')
+    cy.contains('tr', 'admin@example.com').contains('.v-icon', 'toggle_on').should('be.visible')
   })
 
   it('has create user button', () => {

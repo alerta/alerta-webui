@@ -15,7 +15,7 @@ describe('Alert Detail', () => {
   it('shows alert metadata', () => {
     cy.visit('/alert/a1b2c3d4')
     cy.wait('@getAlert')
-    cy.contains('critical').should('be.visible')
+    cy.contains('Critical').should('be.visible')
     cy.contains('Production').should('be.visible')
     cy.contains('Network').should('be.visible')
   })
@@ -35,8 +35,7 @@ describe('Alert Detail', () => {
     cy.visit('/alert/a1b2c3d4')
     cy.wait('@getAlert')
 
-    // Find and click the ack button
-    cy.get('[data-cy=ack-btn], button').contains(/ack/i).click({ force: true })
+    cy.contains('.v-toolbar button', /^\s*check\s*$/).click()
     cy.wait('@actionAlert').its('request.body').should('have.property', 'action', 'ack')
   })
 
@@ -48,9 +47,10 @@ describe('Alert Detail', () => {
     cy.visit('/alert/a1b2c3d4')
     cy.wait('@getAlert')
 
-    // Find note input and submit
-    cy.get('textarea, input[type="text"]').last().type('Test note from E2E')
-    cy.get('form').submit()
+    cy.contains('button', 'Add note').click()
+    cy.contains('.v-text-field', 'Add note').find('input').type('Test note from E2E')
+    cy.get('form').contains('button', 'Add note').click()
+    cy.wait('@addNote').its('request.body').should('have.property', 'text', 'Test note from E2E')
   })
 
   it('shows alert history', () => {

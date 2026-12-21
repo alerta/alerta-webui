@@ -41,8 +41,8 @@ jobs:
     - run: npm install
     - id: unit-test
       run: npm run test:unit
-    # - id: e2e-test
-    #   run: npm run test:e2e
+    - id: e2e-test
+      run: npm run test:e2e -- --headless
     - uses: act10ns/slack@v2
       with:
         status: ${{ job.status }}
