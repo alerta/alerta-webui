@@ -18,8 +18,8 @@ jobs:
       IMAGE_NAME: ${{ github.repository_owner }}/alerta-webui
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: npm version
@@ -32,7 +32,7 @@ jobs:
           -t $REPOSITORY_URL/$IMAGE_NAME:$(git rev-parse --short HEAD)
           -t $REPOSITORY_URL/$IMAGE_NAME:latest .
       - name: Docker Login
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REPOSITORY_URL }}
           username: ${{ github.actor }}
