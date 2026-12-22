@@ -22,7 +22,8 @@ interface PendingLogin {
 export function providers(config): Record<string, Provider> {
   const basePath = config.base_path || process.env.BASE_URL
   const redirectUri = window.location.origin + (basePath || '')
-  const oidc = {clientId: config.client_id, redirectUri, scope: 'openid profile email'}
+  const scope = Array.isArray(config.oidc_scopes) && config.oidc_scopes.length ? config.oidc_scopes.join(' ') : null
+  const oidc = {clientId: config.client_id, redirectUri, scope: scope || 'openid profile email'}
 
   return {
     azure: {
@@ -51,7 +52,7 @@ export function providers(config): Record<string, Provider> {
       name: 'GitLab',
       url: '/auth/gitlab',
       authorizationEndpoint: config.oidc_auth_url || `${config.gitlab_url}/oauth/authorize`,
-      scope: 'openid'
+      scope: scope || 'openid'
     },
     google: {
       ...oidc,
