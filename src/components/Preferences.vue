@@ -29,6 +29,13 @@
             hide-details
             class="my-0"
           />
+          <v-checkbox
+            v-model="isRepeatSound"
+            :label="$t('RepeatSoundUntilAck')"
+            :disabled="!isPlaySounds"
+            hide-details
+            class="my-0 ml-4"
+          />
         </v-radio-group>
       </v-card-actions>
     </v-card>
@@ -380,6 +387,14 @@ export default {
       },
       set(value) {
         this.$store.dispatch('toggle', ['isMute', !value])
+      }
+    },
+    isRepeatSound: {
+      get() {
+        return this.$store.getters.getPreference('repeatSound')
+      },
+      set(value) {
+        this.$store.dispatch('toggle', ['repeatSound', value])
       }
     },
     computedDateFormats() {

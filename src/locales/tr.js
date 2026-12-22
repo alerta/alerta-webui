@@ -232,6 +232,7 @@ export const tr = {
   ApplicationSettings: 'Uygulama Ayarları',
   DarkTheme: 'Koyu Tema',
   PlaySounds: 'Bilgilendirme seslerini aç',
+  RepeatSoundUntilAck: 'Onaylanana kadar tekrarla',
   LanguageSettings: 'Dil Ayarları',
   Languages: 'Diller',
   English: 'İngilizce',
