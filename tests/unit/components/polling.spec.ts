@@ -30,7 +30,11 @@ function makeAlerts() {
   const vm = bindMethods(component, {
     ...component.data(),
     refreshInterval: INTERVAL,
-    isNewOpenAlerts: false,
+    openUnrepeatedAlerts: [],
+    announced: new Set(),
+    filter: {},
+    isRepeatSound: false,
+    isMute: true,
     defaultTab: 'ALL',
     $store: {getters: {'alerts/getHash': '#'}, dispatch: jest.fn()}
   })

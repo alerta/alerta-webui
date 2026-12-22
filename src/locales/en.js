@@ -230,6 +230,7 @@ export const en = {
   ApplicationSettings: 'Application Settings',
   DarkTheme: 'Dark Theme',
   PlaySounds: 'Play notification sounds',
+  RepeatSoundUntilAck: 'Repeat until acknowledged',
   LanguageSettings: 'Language settings',
   Languages: 'Languages',
   English: 'English',

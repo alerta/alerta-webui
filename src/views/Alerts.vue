@@ -165,6 +165,8 @@ import { mkConfig, generateCsv, download } from 'export-to-csv'
 import utils from '@/common/utils'
 import i18n from '@/plugins/i18n'
 
+const MAX_ANNOUNCED = 10000
+
 export default {
   components: {
     AlertList,
@@ -225,11 +227,11 @@ export default {
         return this.$store.getters['alerts/alerts']
       }
     },
-    isNewOpenAlerts() {
-      return this.alerts
-        .filter(alert => this.filter.environment ? this.filter.environment == alert.environment : true)
-        .filter(alert => alert.status == 'open')
-        .reduce((acc, alert) => acc || !alert.repeat, false)
+    openUnrepeatedAlerts() {
+      return this.alerts.filter(alert => alert.status == 'open' && !alert.repeat)
+    },
+    isRepeatSound() {
+      return this.$store.getters.getPreference('repeatSound')
     },
     showAllowedEnvs() {
       return this.$store.getters.getPreference('showAllowedEnvs')
@@ -326,6 +328,7 @@ export default {
     }
   },
   created() {
+    this.announced = new Set()
     this.setSearch(this.query)
     if (this.hash) {
       let hashMap = utils.fromHash(this.hash)
@@ -378,7 +381,23 @@ export default {
       this.$store.dispatch('alerts/getEnvironments')
     },
     playSound() {
-      !this.isMute && this.$refs.audio.play()
+      this.$refs.audio.play()
+    },
+    announceNewAlerts() {
+      if (this.isMute) return
+      // an occurrence is an alert id plus its lastReceiveId, which changes on correlation and reopen
+      const key = alert => `${alert.id}:${alert.lastReceiveId}`
+      const inView = this.openUnrepeatedAlerts
+        .filter(alert => this.filter.environment ? this.filter.environment == alert.environment : true)
+      const isNew = inView.some(alert => !this.announced.has(key(alert)))
+      this.openUnrepeatedAlerts.forEach(alert => {
+        this.announced.delete(key(alert))
+        this.announced.add(key(alert))
+      })
+      while (this.announced.size > MAX_ANNOUNCED) {
+        this.announced.delete(this.announced.values().next().value)
+      }
+      if (inView.length && (isNew || this.isRepeatSound)) this.playSound()
     },
     setEnv(env) {
       this.$store.dispatch('alerts/setFilter', {
@@ -394,7 +413,7 @@ export default {
       this.getAlerts()
         .then(() => {
           if (gen !== this.pollGen) return
-          this.isNewOpenAlerts && this.playSound()
+          this.announceNewAlerts()
           this.timer = setTimeout(() => this.refreshAlerts(), this.refreshInterval)
         })
     },

@@ -230,6 +230,7 @@ export const fr = {
   ApplicationSettings: 'Paramètres d\'application',
   DarkTheme: 'Thème sombre',
   PlaySounds: 'Son notifications',
+  RepeatSoundUntilAck: 'Répéter jusqu\'à acquittement',
   LanguageSettings: 'Paramétrage de la langue',
   Languages: 'Langues',
   English: 'Anglais',
