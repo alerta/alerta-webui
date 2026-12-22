@@ -1,7 +1,7 @@
 import axios from 'axios'
 import {authorizationUrl, decodePayload, makeAuth, providers} from '@/services/auth'
 
-jest.mock('axios', () => ({post: jest.fn()}))
+jest.mock('axios', () => ({get: jest.fn(), post: jest.fn()}))
 
 const config = {
   client_id: 'alerta',
@@ -110,6 +110,7 @@ describe('decodePayload', () => {
 })
 
 describe('makeAuth', () => {
+  const get = axios.get as jest.Mock
   const post = axios.post as jest.Mock
 
   beforeAll(() => {
@@ -121,6 +122,7 @@ describe('makeAuth', () => {
     window.localStorage.clear()
     window.sessionStorage.clear()
     window.history.replaceState(null, '', '/')
+    get.mockReset()
     post.mockReset()
   })
 
@@ -249,6 +251,53 @@ describe('makeAuth', () => {
 
       expect(post).not.toHaveBeenCalled()
       expect(window.location.pathname).toBe('/login')
+    })
+  })
+
+  describe('proxy login', () => {
+    const proxyConfig = {...config, auth_proxy: true}
+
+    it('gets a token from the auth proxy when there is none', async () => {
+      get.mockResolvedValue({data: {token: 'proxy-token'}})
+
+      expect(await makeAuth(proxyConfig).completeLogin()).toBe(true)
+
+      expect(get).toHaveBeenCalledWith('/auth/proxy')
+      expect(window.localStorage.getItem('auth.token')).toBe('proxy-token')
+    })
+
+    it('replaces an expired token', async () => {
+      window.localStorage.setItem('auth.token', jwt({exp: Date.now() / 1000 - 60}))
+      get.mockResolvedValue({data: {token: 'proxy-token'}})
+
+      expect(await makeAuth(proxyConfig).completeLogin()).toBe(true)
+      expect(window.localStorage.getItem('auth.token')).toBe('proxy-token')
+    })
+
+    it('keeps a valid token without asking the proxy', async () => {
+      window.localStorage.setItem('auth.token', jwt({exp: Date.now() / 1000 + 3600}))
+
+      expect(await makeAuth(proxyConfig).completeLogin()).toBe(false)
+      expect(get).not.toHaveBeenCalled()
+    })
+
+    it('is not used unless the server has proxy auth on', async () => {
+      expect(await makeAuth(config).completeLogin()).toBe(false)
+      expect(get).not.toHaveBeenCalled()
+    })
+
+    it('falls back to the login page when the request did not come through the proxy', async () => {
+      get.mockRejectedValue({response: {status: 401}})
+
+      expect(await makeAuth(proxyConfig).completeLogin()).toBe(false)
+      expect(window.localStorage.getItem('auth.token')).toBeNull()
+    })
+
+    it('reports other errors, such as an inactive user', async () => {
+      const error = {response: {status: 403, data: {message: 'User jane not active'}}}
+      get.mockRejectedValue(error)
+
+      await expect(makeAuth(proxyConfig).completeLogin()).rejects.toBe(error)
     })
   })
 })
