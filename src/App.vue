@@ -351,6 +351,84 @@
           <span>{{ $t('Delete') }}</span>
         </v-tooltip>
 
+        <v-tooltip bottom>
+          <v-btn
+            slot="activator"
+            icon
+            class="btn--plain bulk-note"
+            @click="openBulkNote()"
+          >
+            <v-icon>
+              note_add
+            </v-icon>
+          </v-btn>
+          <span>{{ $t('AddNote') }}</span>
+        </v-tooltip>
+
+        <v-dialog
+          v-model="bulkNoteDialog"
+          max-width="640px"
+        >
+          <v-form
+            ref="bulkNoteForm"
+            lazy-validation
+            @submit.prevent="bulkNoteAction('note')"
+          >
+            <v-card class="bulk-note-dialog">
+              <v-card-title class="title">
+                {{ $t('AddNote') }} ({{ selected.length }} {{ $t('selected') }})
+              </v-card-title>
+              <v-card-text>
+                <v-text-field
+                  v-model.trim="bulkNoteText"
+                  :counter="maxNoteLength"
+                  :maxlength="maxNoteLength"
+                  :rules="noteRules"
+                  :label="$t('AddNote')"
+                  prepend-icon="edit"
+                  autofocus
+                  required
+                />
+              </v-card-text>
+              <v-card-actions>
+                <v-btn
+                  color="blue darken-2"
+                  class="white--text"
+                  @click="bulkNoteAction('ack')"
+                >
+                  <v-icon>check_circle_outline</v-icon>&nbsp;{{ $t('Ack') }}
+                </v-btn>
+                <v-btn
+                  color="blue"
+                  class="white--text"
+                  @click="bulkNoteAction('shelve')"
+                >
+                  <v-icon>schedule</v-icon>&nbsp;{{ $t('Shelve') }}
+                </v-btn>
+                <v-btn
+                  color="orange"
+                  class="white--text"
+                  @click="bulkNoteAction('close')"
+                >
+                  <v-icon>highlight_off</v-icon>&nbsp;{{ $t('Close') }}
+                </v-btn>
+                <v-btn
+                  @click="bulkNoteAction('note')"
+                >
+                  <v-icon>note_add</v-icon>&nbsp;{{ $t('AddNote') }}
+                </v-btn>
+                <v-spacer />
+                <v-btn
+                  flat
+                  @click="bulkNoteDialog = false"
+                >
+                  {{ $t('Cancel') }}
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-form>
+        </v-dialog>
+
         <v-menu
           bottom
           left
@@ -523,7 +601,10 @@ export default {
     navbar: {
       signin: { icon: 'account_circle', text: i18n.t('SignIn'), path: '/login' }
     },
-    error: false
+    error: false,
+    bulkNoteDialog: false,
+    bulkNoteText: '',
+    maxNoteLength: 200
   }),
   computed: {
     items() {
@@ -691,6 +772,12 @@ export default {
     shelveTimeout() {
       return this.$store.getters.getPreference('shelveTimeout')
     },
+    noteRules() {
+      return [
+        v => !!v || i18n.t('TextIsRequired'),
+        v => (v && v.length <= this.maxNoteLength) || `${i18n.t('TextMustBeLessThan')} ${this.maxNoteLength} ${i18n.t('characters')}`
+      ]
+    },
     username() {
       return this.$store.getters['auth/getUsername']
     },
@@ -746,37 +833,43 @@ export default {
     deleteSearch(query) {
       this.$store.dispatch('removeUserQuery', query)
     },
-    takeBulkAction(action) {
-      Promise.all(this.selected.map(a => this.$store.dispatch('alerts/takeAction', [a.id, action, '']))).then(() => {
-        this.clearSelected()
-        this.$store.dispatch('alerts/getAlerts')
-      })
+    bulkRequest(requests) {
+      // a failed request is reported by the API interceptor; keep the selection so it can be retried
+      return Promise.all(requests)
+        .then(() => this.clearSelected(), () => {})
+        .then(() => this.$store.dispatch('alerts/getAlerts'))
     },
-    bulkAckAlert() {
-      this.selected.map(a => {
-        this.$store
-          .dispatch('alerts/takeAction', [
-            a.id,
-            'ack',
-            '',
-            this.ackTimeout
-          ])
-      })
-        .reduce(() => this.clearSelected())
+    takeBulkAction(action, text = '', timeout = undefined) {
+      return this.bulkRequest(this.selected.map(a => this.$store.dispatch('alerts/takeAction', [a.id, action, text, timeout])))
     },
-    bulkShelveAlert() {
-      Promise.all(this.selected.map(a => {
-        this.$store
-          .dispatch('alerts/takeAction', [
-            a.id,
-            'shelve',
-            '',
-            this.shelveTimeout
-          ])
-      })).then(() => {
-        this.clearSelected()
-        this.$store.dispatch('alerts/getAlerts')
-      })
+    bulkAckAlert(text = '') {
+      return this.takeBulkAction('ack', text, this.ackTimeout)
+    },
+    bulkShelveAlert(text = '') {
+      return this.takeBulkAction('shelve', text, this.shelveTimeout)
+    },
+    bulkAddNote(text) {
+      return this.bulkRequest([this.$store.dispatch('alerts/addNotes', [this.selected.map(a => a.id), text])])
+    },
+    openBulkNote() {
+      this.bulkNoteText = ''
+      this.bulkNoteDialog = true
+      this.$nextTick(() => this.$refs.bulkNoteForm && this.$refs.bulkNoteForm.resetValidation())
+    },
+    bulkNoteAction(action) {
+      if (!this.$refs.bulkNoteForm.validate()) {
+        return
+      }
+      const text = this.bulkNoteText
+      this.bulkNoteDialog = false
+      if (action === 'note') {
+        return this.bulkAddNote(text)
+      } else if (action === 'ack') {
+        return this.bulkAckAlert(text)
+      } else if (action === 'shelve') {
+        return this.bulkShelveAlert(text)
+      }
+      return this.takeBulkAction(action, text)
     },
     isWatched(tags) {
       const tag = `watch:${this.username}`
@@ -790,16 +883,13 @@ export default {
         map = this.selected.map(a => this.unwatchAlert(a.id))
       }
     
-      Promise.all(map).then(() => {
-        this.clearSelected()
-        this.$store.dispatch('alerts/getAlerts')
-      })
+      return this.bulkRequest(map)
     },
     watchAlert(id) {
-      this.$store.dispatch('alerts/watchAlert', id)
+      return this.$store.dispatch('alerts/watchAlert', id)
     },
     unwatchAlert(id) {
-      this.$store.dispatch('alerts/unwatchAlert', id)
+      return this.$store.dispatch('alerts/unwatchAlert', id)
     },
     bulkDeleteAlert() {
       confirm(i18n.t('ConfirmDelete')) &&
