@@ -1,4 +1,5 @@
 import AlertsApi from '@/services/api/alert.service'
+import axios from 'axios'
 
 import moment from 'moment'
 import utils from '@/common/utils'
@@ -8,6 +9,8 @@ const namespaced = true
 const state = {
   isLoading: false,
   isSearching: false,
+  isUnreachable: false,
+  lastUpdated: null,
 
   alerts: [],
   selected: [], // used by multi-select checkboxes
@@ -61,6 +64,11 @@ const mutations = {
     state.alerts = alerts
     state.pagination.totalItems = total
     state.pagination.rowsPerPage = pageSize
+    state.isUnreachable = false
+    state.lastUpdated = new Date().toISOString()
+  },
+  SET_UNREACHABLE(state): any {
+    state.isUnreachable = true
   },
   RESET_LOADING(state): any {
     state.isLoading = false
@@ -164,7 +172,11 @@ const actions = {
 
     return AlertsApi.getAlerts(params)
       .then(({alerts, total, pageSize}) => commit('SET_ALERTS', [alerts, total, pageSize]))
-      .catch(() => commit('RESET_LOADING'))
+      .catch(error => {
+        commit('RESET_LOADING')
+        const isDown = error.response ? error.response.status >= 500 : !axios.isCancel(error)
+        if (isDown) commit('SET_UNREACHABLE')
+      })
   },
   updateQuery({commit}, query) {
     commit('SET_SEARCH_QUERY', query)

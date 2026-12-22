@@ -3,6 +3,8 @@ export const de = {
   Search: 'Suche',
   FullScreen: 'Vollbild',
   Refresh: 'Aktualisieren',
+  ApiUnreachable: 'Alerta-API nicht erreichbar. Neuer Versuch läuft...',
+  ApiUnreachableSince: 'Alerta-API nicht erreichbar. Angezeigt werden Alarme vom {time}. Neuer Versuch läuft...',
   selected: 'ausgewählt',
 
   LogIn: 'Anmelden',

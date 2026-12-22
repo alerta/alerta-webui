@@ -69,6 +69,14 @@
       </div>
     </v-expand-transition>
 
+    <v-alert
+      :value="isUnreachable"
+      type="warning"
+      class="ma-1 api-unreachable"
+    >
+      {{ lastUpdated ? $t('ApiUnreachableSince', { time: staleSince }) : $t('ApiUnreachable') }}
+    </v-alert>
+
     <v-tabs
       v-model="currentTab"
       class="px-1"
@@ -232,6 +240,17 @@ export default {
     },
     isRepeatSound() {
       return this.$store.getters.getPreference('repeatSound')
+    },
+    isUnreachable() {
+      return this.$store.state.alerts.isUnreachable
+    },
+    lastUpdated() {
+      return this.$store.state.alerts.lastUpdated
+    },
+    staleSince() {
+      const format = this.$store.state.prefs.dates.mediumDate || this.$config.dates.mediumDate
+      const time = moment.utc(this.lastUpdated)
+      return (this.$store.state.prefs.timezone === 'utc' ? time : time.local()).format(format)
     },
     showAllowedEnvs() {
       return this.$store.getters.getPreference('showAllowedEnvs')

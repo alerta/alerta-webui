@@ -3,6 +3,8 @@ export const tr = {
   Search: 'Arama',
   FullScreen: 'Tam Ekran',
   Refresh: 'Yenile',
+  ApiUnreachable: 'Alerta API\'sine ulaşılamıyor. Yeniden deneniyor...',
+  ApiUnreachableSince: 'Alerta API\'sine ulaşılamıyor. {time} tarihli uyarılar gösteriliyor. Yeniden deneniyor...',
   selected: 'seçili',
 
   LogIn: 'Oturum Aç',

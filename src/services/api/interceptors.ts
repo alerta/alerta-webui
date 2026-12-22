@@ -17,7 +17,12 @@ export function makeInterceptors(router) {
       }
 
       if (error.response) {
-        store.dispatch('notifications/error', error.response.data)
+        const {data, status, statusText} = error.response
+        const isApiError = data && typeof data === 'object' && 'code' in data && 'message' in data
+        store.dispatch(
+          'notifications/error',
+          isApiError ? data : {status: 'error', code: status, message: statusText || 'Request failed'}
+        )
       }
       return Promise.reject(error)
     },
