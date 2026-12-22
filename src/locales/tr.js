@@ -52,16 +52,17 @@ export const tr = {
   UserStatusSaved: 'Kullanıcı durumu kaydedildi.',
   EmailSaved: 'E-posta teyidi kaydedildi.',
 
-  // statuses
-  Open: 'Aç',
-  Assign: 'Ata',
-  Ack: 'Teyid',
-  Shelved: 'Rafta',
-  Blackout: 'Karartma',
-  Closed: 'Kapalı',
-  Expired: 'Süresi geçmiş',
-  Unknown: 'Bilinmeyen',
-  NotValid: 'Geçersiz',
+  // alert statuses, keyed by the status value from the API
+  statuses: {
+    open: 'Açık',
+    assign: 'Atanmış',
+    ack: 'Teyid',
+    shelved: 'Rafta',
+    blackout: 'Karartma',
+    closed: 'Kapalı',
+    expired: 'Süresi geçmiş',
+    unknown: 'Bilinmeyen'
+  },
 
   // operator actions
   Open: 'Aç',

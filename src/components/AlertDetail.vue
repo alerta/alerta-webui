@@ -528,7 +528,7 @@
                     <div class="flex xs6 text-xs-left">
                       <div>
                         <span class="label">
-                          {{ item.status | capitalize }}
+                          {{ item.status | alertStatus }}
                         </span>
                         <span
                           v-if="statusNote && statusNote.user"
@@ -788,7 +788,7 @@
                   </td>
                   <td class="hidden-sm-and-down">
                     <span class="label">
-                      {{ props.item.status | capitalize }}
+                      {{ props.item.status | alertStatus }}
                     </span>
                   </td>
                   <td class="hidden-sm-and-down">

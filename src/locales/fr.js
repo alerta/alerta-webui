@@ -52,16 +52,17 @@ export const fr = {
   UserStatusSaved: 'Statut utilisateur enregistré.',
   EmailSaved: 'Email vérifié enregistré.',
 
-  // statuses
-  Open: 'Open',
-  Assign: 'Assign',
-  Ack: 'Ack',
-  Shelved: 'Shelved',
-  Blackout: 'Blackout',
-  Closed: 'Closed',
-  Expired: 'Expired',
-  Unknown: 'Unknown',
-  NotValid: 'Not Valid',
+  // alert statuses, keyed by the status value from the API
+  statuses: {
+    open: 'Open',
+    assign: 'Assign',
+    ack: 'Ack',
+    shelved: 'Shelved',
+    blackout: 'Blackout',
+    closed: 'Closed',
+    expired: 'Expired',
+    unknown: 'Unknown'
+  },
 
   // operator actions
   Open: 'Open', //'Ouvrir'
