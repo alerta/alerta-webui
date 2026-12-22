@@ -155,6 +155,18 @@ export function makeAuth(config, navigate = (url: string) => window.location.ass
     window.history.replaceState(null, '', basePath + path)
   }
 
+  function proxyLogin(): Promise<boolean> {
+    return axios.get('/auth/proxy').then(
+      response => !!storeToken(response).data?.token,
+      error => {
+        if (error.response?.status === 401) {
+          return false
+        }
+        throw error
+      }
+    )
+  }
+
   return {
     options,
     getToken,
@@ -203,7 +215,7 @@ export function makeAuth(config, navigate = (url: string) => window.location.ass
       const params = new URLSearchParams(window.location.search)
       const stored = window.sessionStorage.getItem(PENDING_KEY)
       if (!stored || !params.has('state')) {
-        return false
+        return config.auth_proxy && !isAuthenticated() ? proxyLogin() : false
       }
       window.sessionStorage.removeItem(PENDING_KEY)
 

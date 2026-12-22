@@ -166,6 +166,9 @@ export default {
     const loginError = this.$store.state.auth.error
     if (this.$config.provider == 'saml2') {
       this.authenticateUsingSAML()
+    } else if (loginError && this.isBasicAuth) {
+      this.$store.commit('auth/SET_ERROR', null)
+      this.$store.dispatch('notifications/error', Error(loginError))
     } else if (loginError) {
       this.$store.commit('auth/SET_ERROR', null)
       this.message = i18n.t('AuthNotPossible')
