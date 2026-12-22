@@ -17,11 +17,10 @@ export function createRouter(basePath): VueRouter {
         path: '/alerts',
         name: 'alerts',
         component: Alerts,
-        props: route => ({
-          query: route.query,
-          isKiosk: route.query.kiosk,
-          hash: route.hash
-        }),
+        props: route => {
+          const {kiosk, ...query} = route.query
+          return {query, isKiosk: kiosk, hash: route.hash}
+        },
         meta: {title: 'Alerts', requiresAuth: true}
       },
       {
