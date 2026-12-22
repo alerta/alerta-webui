@@ -471,6 +471,7 @@
         </div>
       </template>
     </v-data-table>
+    <note-prompt ref="notePrompt" />
   </div>
 </template>
 
@@ -478,12 +479,14 @@
 import debounce from 'lodash/debounce'
 import get from 'lodash/get'
 import DateTime from './lib/DateTime'
+import NotePrompt from './lib/NotePrompt'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
 
 export default {
   components: {
-    DateTime
+    DateTime,
+    NotePrompt
   },
   props: {
     alerts: {
@@ -660,20 +663,20 @@ export default {
     isClosed(status) {
       return status == 'closed'
     },
+    act(id, action, timeout) {
+      return this.$refs.notePrompt.noteFor(action, '').then(text => text !== null &&
+        this.$store
+          .dispatch('alerts/takeAction', [id, action, text, timeout])
+          .then(() => this.$store.dispatch('alerts/getAlerts')))
+    },
     takeAction: debounce(function(id, action) {
-      this.$store
-        .dispatch('alerts/takeAction', [id, action, ''])
-        .then(() => this.$store.dispatch('alerts/getAlerts'))
+      this.act(id, action)
     }, 200, {leading: true, trailing: false}),
     ackAlert: debounce(function(id) {
-      this.$store
-        .dispatch('alerts/takeAction', [id, 'ack', '', this.ackTimeout])
-        .then(() => this.$store.dispatch('alerts/getAlerts'))
+      this.act(id, 'ack', this.ackTimeout)
     }, 200, {leading: true, trailing: false}),
     shelveAlert: debounce(function(id) {
-      this.$store
-        .dispatch('alerts/takeAction', [id, 'shelve', '', this.shelveTimeout])
-        .then(() => this.$store.dispatch('alerts/getAlerts'))
+      this.act(id, 'shelve', this.shelveTimeout)
     }, 200, {leading: true, trailing: false}),
     watchAlert: debounce(function(id) {
       this.$store
