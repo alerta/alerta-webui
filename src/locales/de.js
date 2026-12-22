@@ -52,16 +52,17 @@ export const de = {
   UserStatusSaved: 'Nutzerstatus gespeichert.',
   EmailSaved: 'E-Mail verifiziert.',
 
-  // statuses
-  Open: 'Offen',
-  Assign: 'Zugewiesen',
-  Ack: 'Bestätigt',
-  Shelved: 'Aufgeschoben',
-  Blackout: 'Blackout',
-  Closed: 'Geschlossen',
-  Expired: 'Abgelaufen',
-  Unknown: 'Unbekannt',
-  NotValid: 'Nicht gültig',
+  // alert statuses, keyed by the status value from the API
+  statuses: {
+    open: 'Offen',
+    assign: 'Zugewiesen',
+    ack: 'Bestätigt',
+    shelved: 'Aufgeschoben',
+    blackout: 'Blackout',
+    closed: 'Geschlossen',
+    expired: 'Abgelaufen',
+    unknown: 'Unbekannt'
+  },
 
   // operator actions
   Open: 'Öffen',

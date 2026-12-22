@@ -284,6 +284,7 @@
 import debounce from 'lodash/debounce'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
+import {alertStatus} from '@/filters/alertStatus'
 
 export default {
   props: {
@@ -343,9 +344,11 @@ export default {
         'unknown': 'H'
       }
       let statusMap = this.$config.alarm_model.status || defaultStatusMap
-      return Object.keys(statusMap).sort((a, b) => {
-        return statusMap[a].localeCompare(statusMap[b])
-      })
+      return Object.keys(statusMap)
+        .sort((a, b) => {
+          return statusMap[a].localeCompare(statusMap[b])
+        })
+        .map(status => ({text: alertStatus(status), value: status}))
     },
     currentCustomers() {
       return this.$store.getters['customers/customers']

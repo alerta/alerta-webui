@@ -112,7 +112,7 @@
                 class="label"
                 :style="fontStyle"
               >
-                {{ props.item.status | capitalize }}
+                {{ props.item.status | alertStatus }}
 
               </span>
               <span

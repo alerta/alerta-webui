@@ -19,6 +19,7 @@ import App from './App.vue'
 import '@/directives/hasPerms'
 import '@/directives/safeHtml'
 
+import '@/filters/alertStatus'
 import '@/filters/capitalize'
 import '@/filters/date'
 import '@/filters/days'

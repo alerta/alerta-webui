@@ -50,16 +50,17 @@ export const sv = {
   UserStatusSaved: 'Användarstatusen har sparats.',
   EmailSaved: 'Status för e-postverifiering har sparats.',
 
-  // statuses
-  Open: 'Öppen',
-  Assign: 'Tilldelad',
-  Ack: 'Kvitterad',
-  Shelved: 'Uppskjuten',
-  Blackout: 'Larmpaus',
-  Closed: 'Stängd',
-  Expired: 'Utgången',
-  Unknown: 'Okänd',
-  NotValid: 'Ogiltig',
+  // alert statuses, keyed by the status value from the API
+  statuses: {
+    open: 'Öppen',
+    assign: 'Tilldelad',
+    ack: 'Kvitterad',
+    shelved: 'Uppskjuten',
+    blackout: 'Larmpaus',
+    closed: 'Stängd',
+    expired: 'Utgången',
+    unknown: 'Okänd'
+  },
 
   // operator actions
   Open: 'Öppna',
