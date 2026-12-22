@@ -119,6 +119,7 @@ const actions = {
     const params = new URLSearchParams(state.query)
 
     // append filter params to query params
+    state.filter.text && params.append('search', state.filter.text)
     state.filter.environment && params.append('environment', state.filter.environment)
     state.filter.status && state.filter.status.map(st => params.append('status', st))
     state.filter.customer && state.filter.customer.map(c => params.append('customer', c))
@@ -246,6 +247,7 @@ const actions = {
     const params = new URLSearchParams(state.query)
 
     // append filter params to query params
+    state.filter.text && params.append('search', state.filter.text)
     state.filter.status && state.filter.status.map(st => params.append('status', st))
     state.filter.customer && state.filter.customer.map(c => params.append('customer', c))
     state.filter.service && state.filter.service.map(s => params.append('service', s))

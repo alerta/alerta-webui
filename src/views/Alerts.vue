@@ -224,16 +224,7 @@ export default {
       return this.$config.indicators ? this.$config.indicators.queries  : []
     },
     alerts() {
-      if (this.filter) {
-        return this.$store.getters['alerts/alerts']
-          .filter(alert =>
-            this.filter.text
-              ? Object.keys(alert).some(k => alert[k] && alert[k].toString().toLowerCase().includes(this.filter.text.toLowerCase()))
-              : true
-          )
-      } else {
-        return this.$store.getters['alerts/alerts']
-      }
+      return this.$store.getters['alerts/alerts']
     },
     openUnrepeatedAlerts() {
       return this.alerts.filter(alert => alert.status == 'open' && !alert.repeat)

@@ -281,6 +281,7 @@
 </template>
 
 <script>
+import debounce from 'lodash/debounce'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
 
@@ -359,11 +360,11 @@ export default {
       get() {
         return this.$store.state.alerts.filter.text
       },
-      set(value) {
+      set: debounce(function(value) {
         this.$store.dispatch('alerts/setFilter', {
           text: value
         })
-      }
+      }, 300)
     },
     filterStatus: {
       get() {
