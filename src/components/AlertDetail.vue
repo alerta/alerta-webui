@@ -850,6 +850,7 @@
         @add-note="addNote"
         @delete-alert="deleteAlert"
       />
+      <note-prompt ref="notePrompt" />
     </v-card>
   </v-card>
 </template>
@@ -857,6 +858,7 @@
 <script>
 import debounce from 'lodash/debounce'
 import DateTime from './lib/DateTime'
+import NotePrompt from './lib/NotePrompt'
 import AlertActions from '@/components/AlertActions'
 import i18n from '@/plugins/i18n'
 import nunjucks from 'nunjucks'
@@ -865,7 +867,8 @@ import {hasMarkup} from '@/common/sanitize'
 export default {
   components: {
     DateTime,
-    AlertActions
+    AlertActions,
+    NotePrompt
   },
   props: {
     id: {
@@ -983,20 +986,20 @@ export default {
     deleteNote(alertId, noteId) {
       this.$store.dispatch('alerts/deleteNote', [alertId, noteId])
     },
+    act(id, action, text, timeout) {
+      return this.$refs.notePrompt.noteFor(action, text).then(note => note !== null &&
+        this.$store
+          .dispatch('alerts/takeAction', [id, action, note, timeout])
+          .then(() => this.getAlert(this.id)))
+    },
     takeAction: debounce(function(id, action, text) {
-      this.$store
-        .dispatch('alerts/takeAction', [id, action, text])
-        .then(() => this.getAlert(this.id))
+      this.act(id, action, text)
     }, 200, {leading: true, trailing: false}),
     ackAlert: debounce(function(id, text) {
-      this.$store
-        .dispatch('alerts/takeAction', [id, 'ack', text, this.ackTimeout])
-        .then(() => this.getAlert(this.id))
+      this.act(id, 'ack', text, this.ackTimeout)
     }, 200, {leading: true, trailing: false}),
     shelveAlert: debounce(function(id, text) {
-      this.$store
-        .dispatch('alerts/takeAction', [id, 'shelve', text, this.shelveTimeout])
-        .then(() => this.getAlert(this.id))
+      this.act(id, 'shelve', text, this.shelveTimeout)
     }, 200, {leading: true, trailing: false}),
     watchAlert: debounce(function(id) {
       this.$store

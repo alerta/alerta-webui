@@ -428,6 +428,7 @@
             </v-card>
           </v-form>
         </v-dialog>
+        <note-prompt ref="notePrompt" />
 
         <v-menu
           bottom
@@ -578,6 +579,7 @@
 
 <script>
 import Banner from '@/components/lib/Banner.vue'
+import NotePrompt from '@/components/lib/NotePrompt.vue'
 import ProfileMe from '@/components/auth/ProfileMe.vue'
 import Snackbar from '@/components/lib/Snackbar.vue'
 
@@ -587,6 +589,7 @@ export default {
   name: 'App',
   components: {
     Banner,
+    NotePrompt,
     ProfileMe,
     Snackbar
   },
@@ -840,7 +843,8 @@ export default {
         .then(() => this.$store.dispatch('alerts/getAlerts'))
     },
     takeBulkAction(action, text = '', timeout = undefined) {
-      return this.bulkRequest(this.selected.map(a => this.$store.dispatch('alerts/takeAction', [a.id, action, text, timeout])))
+      return this.$refs.notePrompt.noteFor(action, text).then(note => note !== null &&
+        this.bulkRequest(this.selected.map(a => this.$store.dispatch('alerts/takeAction', [a.id, action, note, timeout]))))
     },
     bulkAckAlert(text = '') {
       return this.takeBulkAction('ack', text, this.ackTimeout)
