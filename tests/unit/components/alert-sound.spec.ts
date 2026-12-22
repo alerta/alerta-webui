@@ -2,8 +2,13 @@ import Alerts from '@/views/Alerts.vue'
 
 jest.mock('export-to-csv', () => ({}))
 
-const alert = (id: string, lastReceiveId: string, environment = 'Production') =>
-  ({id, lastReceiveId, environment, status: 'open', repeat: false})
+const alert = (id: string, lastReceiveId: string, environment = 'Production') => ({
+  id,
+  lastReceiveId,
+  environment,
+  status: 'open',
+  repeat: false
+})
 
 function makeVm(isRepeatSound = false, environment: string | null = null) {
   const vm: any = {
