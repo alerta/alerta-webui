@@ -54,8 +54,8 @@ export const tr = {
 
   // alert statuses, keyed by the status value from the API
   statuses: {
-    open: 'Aç',
-    assign: 'Ata',
+    open: 'Açık',
+    assign: 'Atanmış',
     ack: 'Teyid',
     shelved: 'Rafta',
     blackout: 'Karartma',
