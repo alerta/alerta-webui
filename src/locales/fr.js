@@ -3,6 +3,8 @@ export const fr = {
   Search: 'Rechercher',
   FullScreen: 'Plein écran',
   Refresh: 'Rafraichir',
+  ApiUnreachable: 'Impossible de joindre l\'API Alerta. Nouvelle tentative...',
+  ApiUnreachableSince: 'Impossible de joindre l\'API Alerta. Alertes du {time} affichées. Nouvelle tentative...',
   selected: 'sélectionné',
 
   LogIn: 'S\'identifier',

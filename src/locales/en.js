@@ -3,6 +3,8 @@ export const en = {
   Search: 'Search',
   FullScreen: 'Full screen',
   Refresh: 'Refresh',
+  ApiUnreachable: 'Can\'t reach the Alerta API. Retrying...',
+  ApiUnreachableSince: 'Can\'t reach the Alerta API. Showing alerts from {time}. Retrying...',
   selected: 'selected',
 
   LogIn: 'Log In',
