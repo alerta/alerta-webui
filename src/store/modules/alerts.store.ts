@@ -224,6 +224,9 @@ const actions = {
       text: text
     }).then(response => dispatch('getAlerts'))
   },
+  addNotes(_, [alertIds, text]) {
+    return Promise.all(alertIds.map(alertId => AlertsApi.addNote(alertId, {text: text})))
+  },
   getNotes({commit}, alertId) {
     return AlertsApi.getNotes(alertId).then(({notes}) => {
       commit('SET_NOTES', notes)
