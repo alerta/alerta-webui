@@ -52,6 +52,37 @@ describe('providers', () => {
   })
 })
 
+describe('scopes', () => {
+  const scopes = (overrides = {}) =>
+    Object.fromEntries(Object.entries(providers({...config, ...overrides})).map(([name, p]) => [name, p.scope]))
+
+  it('uses each provider default when the server sets no scopes', () => {
+    for (const overrides of [{}, {oidc_scopes: []}]) {
+      const s = scopes(overrides)
+      expect(s.openid).toBe('openid profile email')
+      expect(s.keycloak).toBe('openid profile email')
+      expect(s.gitlab).toBe('openid')
+      expect(s.github).toBe('user:email read:org')
+    }
+  })
+
+  it('requests the server-configured scopes from every OIDC provider but not GitHub', () => {
+    const s = scopes({oidc_scopes: ['openid', 'profile', 'email', 'groups']})
+    for (const name of ['azure', 'cognito', 'gitlab', 'google', 'keycloak', 'openid', 'pingfederate']) {
+      expect(s[name]).toBe('openid profile email groups')
+    }
+    expect(s.github).toBe('user:email read:org')
+
+    const url = new URL(
+      authorizationUrl(
+        providers({...config, oidc_auth_url: 'https://dex.example.com/auth', oidc_scopes: ['openid', 'groups']}).openid,
+        'abc'
+      )
+    )
+    expect(url.searchParams.get('scope')).toBe('openid groups')
+  })
+})
+
 describe('authorizationUrl', () => {
   it('requests a code with client, redirect, scope, state and provider extras', () => {
     const url = new URL(authorizationUrl(providers(config).pingfederate, 'abc'))
