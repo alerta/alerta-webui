@@ -235,6 +235,7 @@ export const en = {
   English: 'English',
   French: 'French',
   German: 'German',
+  Swedish: 'Swedish',
   Turkish: 'Turkish',
   DateTimeSettings: 'Date and time settings',
   LongDate: 'Long date format',
