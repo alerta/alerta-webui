@@ -39,10 +39,13 @@ describe('Default saved search', () => {
   it('can be moved to another saved search', () => {
     cy.intercept('PUT', '/api/user/me/attributes', { body: { status: 'ok' } }).as('putMeAttributes')
     cy.visit('/heartbeats', loggedIn)
-    cy.wait('@getMeAttributes')
+    cy.wait(['@getMeAttributes', '@getMeAttributes'])
 
-    cy.get('.v-toolbar__side-icon:visible').first().click()
-    cy.contains('.v-list__group__header', 'Searches').click()
+    cy.get('.v-toolbar__side-icon').not('.v-navigation-drawer .v-toolbar__side-icon').should('be.visible').click()
+    cy.get('.v-navigation-drawer--open')
+      .should($drawer => expect($drawer[0].getBoundingClientRect().left).to.eq(0))
+      .contains('.v-list__group__header', 'Searches')
+      .click()
     cy.contains('.v-list__tile', 'Team XY').find('.default-search').should('have.text', 'star')
     cy.contains('.v-list__tile', 'Databases').find('.default-search').should('have.text', 'star_border').click()
 
