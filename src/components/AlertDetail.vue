@@ -158,6 +158,23 @@
         <v-tooltip bottom>
           <v-btn
             slot="activator"
+            v-has-perms="'write:blackouts'"
+            icon
+            class="btn--plain px-1 mx-0"
+            :to="{ path: '/blackouts', query: { alert: item.id } }"
+          >
+            <v-icon
+              size="20px"
+            >
+              notifications_off
+            </v-icon>
+          </v-btn>
+          <span>{{ $t('NewBlackout') }}</span>
+        </v-tooltip>
+
+        <v-tooltip bottom>
+          <v-btn
+            slot="activator"
             icon
             class="btn--plain px-1 mx-0"
             @click="deleteAlert(item.id)"
