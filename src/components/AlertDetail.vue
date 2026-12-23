@@ -1022,7 +1022,9 @@ export default {
           .then(() => this.$router.push({ name: 'alerts' }))
     }, 200, {leading: true, trailing: false}),
     queryBy(attribute, value) {
-      this.$router.push({ path: `/alerts?q=${attribute}:"${value}"` })  // double-quotes (") around value mean exact match
+      // selecting text with a drag or double-click also fires a click
+      if (window.getSelection()?.toString()) return
+      this.$router.push({ path: '/alerts', query: { q: `${attribute}:"${value}"` } })  // double-quotes (") around value mean exact match
     },
     close() {
       this.$emit('close')
