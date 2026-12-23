@@ -117,6 +117,10 @@ const actions = {
         })
       )
   },
+  setDefaultUserQuery({dispatch, state}, query) {
+    const qlist = state.queries.map(q => ({...q, default: !!query && q.text == query.text}))
+    return UsersApi.updateMeAttributes({queries: qlist}).then(() => dispatch('getUserQueries'))
+  },
   removeUserQuery({dispatch, state}, query) {
     const qlist = state.queries.filter(q => q.text != query.text)
     return UsersApi.updateMeAttributes({queries: qlist})
@@ -144,6 +148,9 @@ const getters = {
   },
   getUserQueries: state => {
     return state.queries ? state.queries : []
+  },
+  getDefaultUserQuery: state => {
+    return (state.queries || []).find(q => q.default)
   }
 }
 
