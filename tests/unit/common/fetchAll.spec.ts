@@ -18,6 +18,16 @@ describe('fetchAll', () => {
     expect(getPage).toHaveBeenCalledTimes(1)
   })
 
+  it('stops at an empty page even if the server says there are more', async () => {
+    const getPage = jest
+      .fn()
+      .mockResolvedValueOnce({users: [{id: 'u1'}], more: true})
+      .mockResolvedValue({users: [], more: true})
+
+    expect(await fetchAll(getPage, 'users')).toEqual([{id: 'u1'}])
+    expect(getPage).toHaveBeenCalledTimes(2)
+  })
+
   it('rejects when a page fails', async () => {
     const getPage = jest
       .fn()

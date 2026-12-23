@@ -5,7 +5,8 @@ export async function fetchAll(getPage: (query: object) => Promise<any>, key: st
   const items: any[] = []
   for (let page = 1; ; page++) {
     const response = await getPage({page, 'page-size': PAGE_SIZE})
-    items.push(...(response[key] || []))
-    if (!response.more) return items
+    const pageItems = response[key] || []
+    items.push(...pageItems)
+    if (!response.more || !pageItems.length) return items
   }
 }
