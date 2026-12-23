@@ -1,4 +1,5 @@
 import HeartbeatsApi from '@/services/api/heartbeat.service'
+import {fetchAll} from '@/common/fetchAll'
 
 const namespaced = true
 
@@ -24,8 +25,8 @@ const mutations = {
 const actions = {
   getHeartbeats({commit}) {
     commit('SET_LOADING')
-    return HeartbeatsApi.getHeartbeats({})
-      .then(({heartbeats}) => commit('SET_HEARTBEATS', heartbeats))
+    return fetchAll(HeartbeatsApi.getHeartbeats, 'heartbeats')
+      .then(heartbeats => commit('SET_HEARTBEATS', heartbeats))
       .catch(() => commit('RESET_LOADING'))
   },
   deleteHeartbeat({dispatch, commit}, heartbeatId) {

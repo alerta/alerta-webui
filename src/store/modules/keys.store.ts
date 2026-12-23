@@ -1,4 +1,5 @@
 import KeysApi from '@/services/api/key.service'
+import {fetchAll} from '@/common/fetchAll'
 
 const namespaced = true
 
@@ -28,8 +29,8 @@ const mutations = {
 const actions = {
   getKeys({commit, dispatch}) {
     commit('SET_LOADING')
-    return KeysApi.getKeys({})
-      .then(({keys}) => commit('SET_KEYS', keys))
+    return fetchAll(KeysApi.getKeys, 'keys')
+      .then(keys => commit('SET_KEYS', keys))
       .catch(() => commit('RESET_LOADING'))
   },
   createKey({dispatch, commit}, key) {

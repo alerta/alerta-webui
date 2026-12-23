@@ -1,4 +1,5 @@
 import GroupsApi from '@/services/api/group.service'
+import {fetchAll} from '@/common/fetchAll'
 import i18n from '@/plugins/i18n'
 
 const namespaced = true
@@ -37,8 +38,8 @@ const mutations = {
 const actions = {
   getGroups({commit}) {
     commit('SET_LOADING')
-    return GroupsApi.getGroups({})
-      .then(({groups}) => commit('SET_GROUPS', groups))
+    return fetchAll(GroupsApi.getGroups, 'groups')
+      .then(groups => commit('SET_GROUPS', groups))
       .catch(() => commit('RESET_LOADING'))
   },
   getGroup({commit}, groupId) {

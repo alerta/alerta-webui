@@ -1,4 +1,5 @@
 import UsersApi from '@/services/api/user.service'
+import {fetchAll} from '@/common/fetchAll'
 import i18n from '@/plugins/i18n'
 
 const namespaced = true
@@ -33,8 +34,8 @@ const mutations = {
 const actions = {
   getUsers({commit}) {
     commit('SET_LOADING')
-    return UsersApi.getUsers({})
-      .then(({users}) => commit('SET_USERS', users))
+    return fetchAll(UsersApi.getUsers, 'users')
+      .then(users => commit('SET_USERS', users))
       .catch(() => commit('RESET_LOADING'))
   },
   createUser({dispatch, commit}, user) {

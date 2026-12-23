@@ -1,4 +1,5 @@
 import CustomersApi from '@/services/api/customer.service'
+import {fetchAll} from '@/common/fetchAll'
 
 const namespaced = true
 
@@ -24,8 +25,8 @@ const mutations = {
 const actions = {
   getCustomers({commit}) {
     commit('SET_LOADING')
-    return CustomersApi.getCustomers({})
-      .then(({customers}) => commit('SET_CUSTOMERS', customers))
+    return fetchAll(CustomersApi.getCustomers, 'customers')
+      .then(customers => commit('SET_CUSTOMERS', customers))
       .catch(() => commit('RESET_LOADING'))
   },
   createCustomer({dispatch, commit}, customer) {

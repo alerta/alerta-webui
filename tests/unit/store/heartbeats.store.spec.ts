@@ -46,6 +46,7 @@ describe('heartbeats store', () => {
     let dispatch: jest.Mock
 
     beforeEach(() => {
+      jest.resetAllMocks()
       commit = jest.fn()
       dispatch = jest.fn()
     })
@@ -58,6 +59,15 @@ describe('heartbeats store', () => {
       await actions.getHeartbeats({commit})
       expect(commit).toHaveBeenCalledWith('SET_LOADING')
       expect(commit).toHaveBeenCalledWith('SET_HEARTBEATS', [{id: 'h1', origin: 'web01'}])
+    })
+
+    it('getHeartbeats fetches every page', async () => {
+      ;(HeartbeatsApi.getHeartbeats as jest.Mock)
+        .mockResolvedValueOnce({heartbeats: [{id: 'h1'}], more: true})
+        .mockResolvedValueOnce({heartbeats: [{id: 'h2'}], more: false})
+
+      await actions.getHeartbeats({commit})
+      expect(commit).toHaveBeenCalledWith('SET_HEARTBEATS', [{id: 'h1'}, {id: 'h2'}])
     })
 
     it('getHeartbeats resets loading on failure', async () => {
