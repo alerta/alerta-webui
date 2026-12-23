@@ -474,6 +474,7 @@ import DateTime from './lib/DateTime'
 import ListButtonAdd from './lib/ListButtonAdd'
 import moment from 'moment'
 import i18n from '@/plugins/i18n'
+import AlertsApi from '@/services/api/alert.service'
 
 export default {
   components: {
@@ -636,8 +637,28 @@ export default {
     this.getTags()
     this.editedItem = Object.assign({}, this.defaultItem)
     this.editedItem.period = this.defaultTimes()
+    this.newFromAlert(this.$route.query.alert)
   },
   methods: {
+    newFromAlert(alertId) {
+      if (!alertId) return
+      this.$router.replace({ query: { ...this.$route.query, alert: undefined } })
+      AlertsApi.getAlert(alertId).then(({ alert }) => {
+        this.editedId = null
+        this.editedItem = {
+          ...this.defaultItem,
+          customer: alert.customer || null,
+          environment: alert.environment,
+          service: [...(alert.service || [])],
+          resource: alert.resource,
+          event: alert.event,
+          group: alert.group || null,
+          tags: [],
+          period: this.defaultTimes()
+        }
+        this.dialog = true
+      })
+    },
     getBlackouts() {
       this.$store.dispatch('blackouts/getBlackouts')
     },

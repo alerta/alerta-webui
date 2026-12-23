@@ -55,6 +55,9 @@
     "ack": 7200,
     "shelve": 7200
   },
+  "blackouts": {
+    "duration": 3600
+  },
   "actions": [],
   "filter": {
     "text": null,
