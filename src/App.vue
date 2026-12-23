@@ -81,7 +81,14 @@
                 @click="submitSearch(q.query)"
               >
                 <v-list-tile-title v-text="q.text" />
-                <v-list-tile-action>
+                <v-list-tile-action class="saved-search-actions">
+                  <v-icon
+                    small
+                    class="default-search"
+                    :color="q.isDefault ? 'amber darken-2' : ''"
+                    @click.stop="toggleDefaultSearch(q)"
+                    v-text="q.isDefault ? 'star' : 'star_border'"
+                  />
                   <v-icon
                     small
                     @click.stop="deleteSearch(q)"
@@ -759,6 +766,7 @@ export default {
           text: query.text,
           path: '/alerts',
           query: query.q,
+          isDefault: !!query.default,
           perms: 'read:alerts',
           show: true
         }))
@@ -801,7 +809,7 @@ export default {
   mounted() {
     if (this.isLoggedIn) {
       this.$store.dispatch('getUserPrefs')
-      this.$store.dispatch('getUserQueries')
+      this.$store.dispatch('getUserQueries').then(() => this.applyDefaultSearch())
     }
   },
   methods: {
@@ -835,6 +843,15 @@ export default {
     },
     deleteSearch(query) {
       this.$store.dispatch('removeUserQuery', query)
+    },
+    toggleDefaultSearch(query) {
+      this.$store.dispatch('setDefaultUserQuery', query.isDefault ? null : query)
+    },
+    applyDefaultSearch() {
+      const query = this.$store.getters.getDefaultUserQuery
+      if (query && this.$route.name === 'alerts' && !this.$route.query.q && !this.$route.hash) {
+        this.submitSearch(query.q)
+      }
     },
     bulkRequest(requests) {
       // a failed request is reported by the API interceptor; keep the selection so it can be retried
@@ -929,6 +946,11 @@ export default {
 <style>
 
 @import "./assets/css/fonts.css";
+
+.saved-search-actions {
+  flex-direction: row;
+  align-items: center;
+}
 
 .toolbar-title {
   color: inherit;
