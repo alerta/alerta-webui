@@ -27,6 +27,8 @@
           <td
             class="text-no-wrap"
             :style="fontStyle"
+            @mousedown="$event.shiftKey && $event.preventDefault()"
+            @click.capture="selectRange($event, props.index)"
           >
             <v-checkbox
               v-if="selectableRows"
@@ -529,6 +531,7 @@ export default {
     details: false,
     selectedId: null,
     multiselect: false,
+    lastSelectedIndex: null,
     timer: null
   }),
   computed: {
@@ -608,6 +611,9 @@ export default {
     }
   },
   watch: {
+    selected(val) {
+      if (!val.length) this.lastSelectedIndex = null
+    },
     rowsPerPage(val) {
       this.pagination = Object.assign({}, this.pagination, {rowsPerPage: val})
     }
@@ -642,6 +648,18 @@ export default {
     },
     severityColor(severity) {
       return this.$store.getters.getConfig('colors').severity[severity] || 'white'
+    },
+    selectRange(event, index) {
+      if (!event.target.closest('.select-box, .trend-arrow')) return
+      const anchor = this.lastSelectedIndex
+      this.lastSelectedIndex = index
+      if (!event.shiftKey || anchor === null) return
+      // after the checkbox has toggled itself, which it does from the selection as it was before this click
+      this.$nextTick(() => {
+        const range = this.alerts.slice(Math.min(anchor, index), Math.max(anchor, index) + 1)
+        const ids = new Set(this.selected.map(a => a.id))
+        this.selected = this.selected.concat(range.filter(a => !ids.has(a.id)))
+      })
     },
     selectItem(item) {
       if (!this.selected.length) {
