@@ -1,4 +1,5 @@
 import PermsApi from '@/services/api/perms.service'
+import {fetchAll} from '@/common/fetchAll'
 
 const namespaced = true
 
@@ -29,8 +30,8 @@ const mutations = {
 const actions = {
   getPerms({commit}) {
     commit('SET_LOADING')
-    return PermsApi.getPerms({})
-      .then(({permissions}) => commit('SET_PERMS', permissions))
+    return fetchAll(PermsApi.getPerms, 'permissions')
+      .then(permissions => commit('SET_PERMS', permissions))
       .catch(() => commit('RESET_LOADING'))
   },
   createPerm({dispatch, commit}, perm) {

@@ -1,4 +1,5 @@
 import BlackoutsApi from '@/services/api/blackout.service'
+import {fetchAll} from '@/common/fetchAll'
 
 const namespaced = true
 
@@ -24,8 +25,8 @@ const mutations = {
 const actions = {
   getBlackouts({commit}) {
     commit('SET_LOADING')
-    return BlackoutsApi.getBlackouts({})
-      .then(({blackouts}) => commit('SET_BLACKOUTS', blackouts))
+    return fetchAll(BlackoutsApi.getBlackouts, 'blackouts')
+      .then(blackouts => commit('SET_BLACKOUTS', blackouts))
       .catch(() => commit('RESET_LOADING'))
   },
   createBlackout({dispatch, commit}, blackout) {
