@@ -37,15 +37,7 @@
     <noscript>
       <strong>We're sorry but Vue doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
     </noscript>
-    <script>
-      (function(){
-        var redirect = sessionStorage.redirect;
-        delete sessionStorage.redirect;
-        if (redirect && redirect != location.href) {
-            history.replaceState(null, null, redirect);
-        }
-      })();
-    </script>
+    <script src="<%= BASE_URL %>redirect.js"></script>
     <div id="app"></div>
     <!-- built files will be auto injected -->
   </body>
