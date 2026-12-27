@@ -457,7 +457,10 @@ export default {
         return attrs
       }
 
-      const csv = generateCsv(csvConfig)(data.map(({ correlate, service, tags, attributes, rawData, history, ...item }) => ({
+      const escapeFormula = v => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v)
+      const toRow = row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, escapeFormula(v)]))
+
+      const csv = generateCsv(csvConfig)(data.map(({ correlate, service, tags, attributes, rawData, history, ...item }) => toRow({
         correlate: correlate.join(','),
         service: service.join(','),
         tags: tags.join(','),
