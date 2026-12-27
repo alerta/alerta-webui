@@ -1,3 +1,5 @@
+import {Route} from 'vue-router'
+
 declare global {
   interface Window {
     dataLayer: Array<any>
@@ -20,18 +22,29 @@ const GoogleAnalytics = {
         const dataLayer = (window.dataLayer = window.dataLayer || [])
         dataLayer.push(arguments)
       }
+
+      const base = (router.options.base || '/').replace(/\/$/, '')
+      let page = pageOf(router.currentRoute, base)
+
       gtag('js', new Date())
-      gtag('config', trackingId)
+      gtag('config', trackingId, {send_page_view: false, ...page})
 
       Vue.prototype.$track = function (action: string, params?: object) {
-        gtag('event', action, params)
+        gtag('event', action, {...page, ...params})
       }
 
       router.afterEach(to => {
-        gtag('config', trackingId, {page_path: to.fullPath})
+        page = pageOf(to, base)
+        gtag('event', 'page_view', page)
       })
     }
   }
+}
+
+function pageOf(route: Route, base: string) {
+  const record = route.matched[route.matched.length - 1]
+  const path = record ? record.path : '/'
+  return {page_path: path, page_location: window.location.origin + base + path}
 }
 
 export default GoogleAnalytics

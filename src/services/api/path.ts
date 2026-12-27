@@ -16,3 +16,9 @@ function isSafeSegment(segment: string): boolean {
 export function isSafePath(url: string): boolean {
   return url.split(/[?#]/)[0].split('/').slice(1).every(isSafeSegment)
 }
+
+export function redactIds(url: string): string {
+  return url
+    .split(/[?#]/)[0]
+    .replace(/\/(alert|note|blackout|customer|group|heartbeat|key|perm|user|confirm|reset)\/[^/]+/g, '/$1/:id')
+}
