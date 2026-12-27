@@ -6,20 +6,34 @@
     "/**": "index.html"
   },
   "headers": {
+    "/**": {
+      "Content-Security-Policy": "script-src 'self' 'unsafe-eval' https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "X-Frame-Options": "DENY",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin"
+    },
     "/": {
-      "Cache-Control": "no-cache, no-store"
+      "Cache-Control": "no-cache, no-store",
+      "Content-Security-Policy": "script-src 'self' 'unsafe-eval' https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "X-Frame-Options": "DENY",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin"
     },
     "/js/*": {
-      "Cache-Control": "public, max-age=31536000"
+      "Cache-Control": "public, max-age=31536000",
+      "X-Content-Type-Options": "nosniff"
     },
     "/css/*": {
-      "Cache-Control": "public, max-age=31536000"
+      "Cache-Control": "public, max-age=31536000",
+      "X-Content-Type-Options": "nosniff"
     },
     "/fonts/*": {
-      "Cache-Control": "public, max-age=31536000"
+      "Cache-Control": "public, max-age=31536000",
+      "X-Content-Type-Options": "nosniff"
     },
     "/audio/*": {
-      "Cache-Control": "public, max-age=31536000"
+      "Cache-Control": "public, max-age=31536000",
+      "X-Content-Type-Options": "nosniff"
     }
   }
 }
