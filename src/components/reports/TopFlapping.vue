@@ -34,7 +34,7 @@
               v-for="r in props.item.resources"
               :key="r.id"
             >
-              <router-link :to="`/alert/${r.id}`">
+              <router-link :to="{ name: 'alert', params: { id: r.id } }">
                 {{ r.resource }}
               </router-link>
             </span>

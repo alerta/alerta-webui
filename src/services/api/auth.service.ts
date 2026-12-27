@@ -1,8 +1,9 @@
 import api from './index'
+import {path} from './path'
 
 export default {
   confirm(token: string) {
-    return api.post(`/auth/confirm/${token}`, {})
+    return api.post(path`/auth/confirm/${token}`, {})
   },
   forgot(email: string) {
     const data = {
@@ -14,6 +15,6 @@ export default {
     const data = {
       password: password
     }
-    return api.post(`/auth/reset/${token}`, data)
+    return api.post(path`/auth/reset/${token}`, data)
   }
 }

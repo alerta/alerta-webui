@@ -1,11 +1,12 @@
 import api from './index'
+import {path} from './path'
 
 export default {
   createBlackout(data: object) {
     return api.post('/blackout', data)
   },
   getBlackout(id: string) {
-    return api.get(`/blackout/${id}`)
+    return api.get(path`/blackout/${id}`)
   },
   getBlackouts(query: object) {
     const config = {
@@ -14,9 +15,9 @@ export default {
     return api.get('/blackouts', config)
   },
   updateBlackout(id: string, data: object) {
-    return api.put(`/blackout/${id}`, data)
+    return api.put(path`/blackout/${id}`, data)
   },
   deleteBlackout(id: string) {
-    return api.delete(`/blackout/${id}`)
+    return api.delete(path`/blackout/${id}`)
   }
 }

@@ -415,7 +415,7 @@ export default {
       })
     },
     setAlert(item) {
-      this.$router.push({ path: `/alert/${item.id}` })
+      this.$router.push({ name: 'alert', params: { id: item.id } })
     },
     refreshAlerts() {
       const gen = this.pollGen
