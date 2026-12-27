@@ -148,3 +148,24 @@ describe('links to API paths', () => {
     expect(router.match(href).params.id).toBe(id)
   })
 })
+
+describe('API timing labels', () => {
+  beforeEach(() => {
+    request.mockReset().mockResolvedValue({data: {}})
+    Vue.prototype.$track = jest.fn()
+  })
+
+  it.each([
+    ['reset', () => AuthApi.reset('s3cr3t-t0ken', 'pw'), '/auth/reset/:id'],
+    ['confirm', () => AuthApi.confirm('s3cr3t-t0ken'), '/auth/confirm/:id'],
+    ['deleteKey', () => KeysApi.deleteKey('k3y-s3cr3t'), '/key/:id'],
+    ['deleteNote', () => AlertsApi.deleteNote('a1', 'n1'), '/alert/:id/note/:id'],
+    ['removeUserFromGroup', () => GroupsApi.removeUserFromGroup('g1', 'u1'), '/group/:id/user/:id'],
+    ['getUserAttributes', () => UsersApi.getUserAttributes('u1'), '/user/:id/attributes'],
+    ['getAlerts', () => AlertsApi.getAlerts({q: 'secret'}), '/alerts']
+  ])('%s sends no ID or token to analytics', async (name, call, label) => {
+    await call()
+
+    expect(Vue.prototype.$track).toHaveBeenCalledWith('timing_complete', expect.objectContaining({event_label: label}))
+  })
+})

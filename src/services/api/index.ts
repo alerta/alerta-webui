@@ -1,7 +1,7 @@
 import Vue from 'vue'
 import axios from 'axios'
 import {AxiosRequestConfig, Method} from 'axios'
-import {isSafePath} from './path'
+import {isSafePath, redactIds} from './path'
 
 const api = {
   get(url: string, config?: AxiosRequestConfig) {
@@ -38,7 +38,7 @@ const api = {
       Vue.prototype.$track('timing_complete', {
         name: method,
         event_category: 'API',
-        event_label: url,
+        event_label: redactIds(url),
         value: Math.round(t1 - t0)
       })
       return response.data
