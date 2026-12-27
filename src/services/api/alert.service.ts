@@ -1,41 +1,42 @@
 import api from './index'
+import {path} from './path'
 import axios from 'axios'
 
 let queryInProgress
 
 export default {
   getAlert(alertId: string) {
-    return api.get(`/alert/${alertId}`)
+    return api.get(path`/alert/${alertId}`)
   },
   setStatus(alertId: string, data: object) {
-    return api.put(`/alert/${alertId}/status`, data)
+    return api.put(path`/alert/${alertId}/status`, data)
   },
   actionAlert(alertId: string, data: object) {
-    return api.put(`/alert/${alertId}/action`, data)
+    return api.put(path`/alert/${alertId}/action`, data)
   },
   tagAlert(alertId: string, data: object) {
-    return api.put(`/alert/${alertId}/tag`, data)
+    return api.put(path`/alert/${alertId}/tag`, data)
   },
   untagAlert(alertId: string, data: object) {
-    return api.put(`/alert/${alertId}/untag`, data)
+    return api.put(path`/alert/${alertId}/untag`, data)
   },
   updateAttributes(alertId: string, attributes: object) {
     const data = {
       attributes: attributes
     }
-    return api.put(`/alert/${alertId}/attributes`, data)
+    return api.put(path`/alert/${alertId}/attributes`, data)
   },
   addNote(alertId: string, data: object) {
-    return api.put(`/alert/${alertId}/note`, data)
+    return api.put(path`/alert/${alertId}/note`, data)
   },
   getNotes(alertId: string) {
-    return api.get(`/alert/${alertId}/notes`)
+    return api.get(path`/alert/${alertId}/notes`)
   },
   updateNote(alertId: string, noteId: string, data: object) {
-    return api.put(`/alert/${alertId}/note/${noteId}`, data)
+    return api.put(path`/alert/${alertId}/note/${noteId}`, data)
   },
   deleteNote(alertId: string, noteId: string) {
-    return api.delete(`/alert/${alertId}/note/${noteId}`)
+    return api.delete(path`/alert/${alertId}/note/${noteId}`)
   },
   getAlerts(query: object) {
     if (query && queryInProgress) {
@@ -80,7 +81,7 @@ export default {
   },
 
   deleteAlert(alertId: string) {
-    return api.delete(`/alert/${alertId}`)
+    return api.delete(path`/alert/${alertId}`)
   },
 
   getEnvironments(query: object) {

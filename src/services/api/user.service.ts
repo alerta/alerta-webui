@@ -1,14 +1,15 @@
 import api from './index'
+import {path} from './path'
 
 export default {
   createUser(data: object) {
     return api.post('/user', data)
   },
   getUser(userId: string) {
-    return api.get(`/user/${userId}`)
+    return api.get(path`/user/${userId}`)
   },
   getUserAttributes(userId: string) {
-    return api.get(`/user/${userId}/attributes`)
+    return api.get(path`/user/${userId}/attributes`)
   },
   getMeAttributes() {
     return api.get('/user/me/attributes')
@@ -20,7 +21,7 @@ export default {
     return api.get('/users', config)
   },
   updateUser(userId: string, data: object) {
-    return api.put(`/user/${userId}`, data)
+    return api.put(path`/user/${userId}`, data)
   },
   updateMe(data: object) {
     return api.put('/user/me', data)
@@ -29,7 +30,7 @@ export default {
     const data = {
       attributes: attributes
     }
-    return api.put(`/user/${userId}/attributes`, data)
+    return api.put(path`/user/${userId}/attributes`, data)
   },
   updateMeAttributes(attributes: object) {
     const data = {
@@ -38,9 +39,9 @@ export default {
     return api.put('/user/me/attributes', data)
   },
   deleteUser(userId: string) {
-    return api.delete(`/user/${userId}`)
+    return api.delete(path`/user/${userId}`)
   },
   getGroups(userId: string) {
-    return api.get(`/user/${userId}/groups`)
+    return api.get(path`/user/${userId}/groups`)
   }
 }

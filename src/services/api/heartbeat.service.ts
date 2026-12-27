@@ -1,8 +1,9 @@
 import api from './index'
+import {path} from './path'
 
 export default {
   getHeartbeat(id: string) {
-    return api.get(`/heartbeat/${id}`)
+    return api.get(path`/heartbeat/${id}`)
   },
   getHeartbeats(query: object) {
     const config = {
@@ -11,6 +12,6 @@ export default {
     return api.get('/heartbeats', config)
   },
   deleteHeartbeat(id: string) {
-    return api.delete(`/heartbeat/${id}`)
+    return api.delete(path`/heartbeat/${id}`)
   }
 }

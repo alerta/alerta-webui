@@ -1,4 +1,5 @@
 import api from './index'
+import {path} from './path'
 
 export default {
   createPerm(data: object) {
@@ -11,10 +12,10 @@ export default {
     return api.get('/perms', config)
   },
   updatePerm(id: string, data: object) {
-    return api.put(`/perm/${id}`, data)
+    return api.put(path`/perm/${id}`, data)
   },
   deletePerm(id: string) {
-    return api.delete(`/perm/${id}`)
+    return api.delete(path`/perm/${id}`)
   },
 
   getScopes() {
