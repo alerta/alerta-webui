@@ -42,10 +42,10 @@ describe('security headers', () => {
   })
 
   it('index.html has no inline script for the policy to block', () => {
-    const tags = read('public/index.html').match(/<script\b[^>]*>[\s\S]*?<\/script>/g) || []
+    const tags = read('public/index.html').match(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi) || []
     expect(tags.length).toBeGreaterThan(0)
     for (const tag of tags) {
-      expect(tag).toMatch(/^<script\b[^>]*\ssrc="[^"]+"[^>]*><\/script>$/)
+      expect(tag).toMatch(/^<script\b[^>]*\ssrc=["'][^"']+["'][^>]*>\s*<\/script\b[^>]*>$/i)
     }
   })
 })
