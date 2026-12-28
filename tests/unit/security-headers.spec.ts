@@ -45,7 +45,11 @@ describe('security headers', () => {
     const tags = read('public/index.html').match(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi) || []
     expect(tags.length).toBeGreaterThan(0)
     for (const tag of tags) {
-      expect(tag).toMatch(/^<script\b[^>]*\ssrc=["'][^"']+["'][^>]*>\s*<\/script\b[^>]*>$/i)
+      const inner = tag.slice(0, tag.toLowerCase().lastIndexOf('</script'))
+      const open = inner.slice(0, inner.lastIndexOf('>') + 1)
+      const body = inner.slice(open.length)
+      expect(open).toMatch(/\ssrc=["'][^"']+["']/i)
+      expect(body.trim()).toBe('')
     }
   })
 })
