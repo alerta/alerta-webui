@@ -55,7 +55,7 @@ jobs:
       - name: Upload Zip File
         if: github.event_name == 'push'
         id: upload-zip-file
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           name: Release ${{ github.ref_name }}
@@ -63,7 +63,7 @@ jobs:
       - name: Upload Compressed TAR File
         if: github.event_name == 'push'
         id: upload-tarball
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           files: ./alerta-webui.tar.gz
